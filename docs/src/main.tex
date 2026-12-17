@@ -436,7 +436,7 @@ All print files live under \param{print-files/} (\param{car-kit/} and \param{dro
     \midrule
     \multicolumn{2}{@{}l}{\textbf{Car kit total} \textit{(incl.\ 1.0\,mm shim)}} & \textbf{6} & \textbf{119.45} & \textbf{155.3 / 136.7\,g} & Max 203.5$\times$55.0 & & \textbf{Zero} \\
     \midrule
-    \zpart{Z1-201} & Drone Rail & 1 & 19.69 & 25.6 / 22.5\,g & 41.6$\times$96.0$\times$13.5 & Flat & No \\
+    \zpart{Z1-201} & Drone Rail & 1 & 19.21 & 25.0 / 22.0\,g & 41.6$\times$96.0$\times$13.5 & Flat & No \\
     \zpart{Z1-202} & Belly Dock \textit{(drone-only)} & 1 & 50.80 & 66.0 / $\sim$40\,g$^\dagger$ & 58.0$\times$109.5$\times$40.3 & Upside-down (drone face down) & Yes \\
     \zpart{Z1-203} & Landing Pad \textit{(drone-only)} & 1 & 18.29 & 23.8 / $\sim$20\,g$^\dagger$ & 132.7$\times$126.0$\times$7.4 & Flat top-face-down & No \\
     \zpart{Z1-301} & Sensor Pod & 1 & 20.29 & 26.4 / 23.2\,g & 40.1$\times$42.0$\times$27.7 & Rear-face or flat & Light \\
@@ -513,14 +513,14 @@ Total added car-kit hardware comes to roughly 21\,g, all off-the-shelf (Table~\r
     9 & Plain steel M3 hex nut (ISO~4032 / DIN~934, 5.5\,mm AF) & \zpart{Z1-102} (2), \zpart{Z1-103} (2), \zpart{Z1-104} (5) & Plain nuts only, not nyloc \\
     2 & Brass F-F hex standoff M3$\times$10\,mm (5.5\,mm AF) & Centre X-plate steering studs $\to$ \zpart{Z1-102} & If nut is 5.0\,mm AF: M2.5$\times$10 standoff + M2.5$\times$10 SHCS + 4$\times$ OD 7\,mm M3 washers \\
     2 & M3$\times$10\,mm socket head cap screw (ISO~4762) + M3 washers & \zpart{Z1-102 Front Bridge} feet $\to$ standoffs & Engages 4.2--4.5\,mm into 10\,mm standoff \\
-    7 & M3$\times$12\,mm socket head cap screw (ISO~4762) & \zpart{Z1-101 Deck} $\to$ \zpart{Z1-102}, \zpart{Z1-103}, \zpart{Z1-104} & No washers (rubs rail; see text); \zpart{Z1-107} shims as needed \\
+    7 & M3$\times$10\,mm socket head cap screw (ISO~4762) & \zpart{Z1-101 Deck} $\to$ \zpart{Z1-102}, \zpart{Z1-103}, \zpart{Z1-104} & No washers (rubs rail; see text); \zpart{Z1-107} shims up to 1.5\,mm \\
     4 & M2.6$\times$16\,mm pan-head self-tapping screw & \zpart{Z1-103 Nose Mount} $\to$ front tower \param{2711} + \param{1254} & Replaces stock M2.6$\times$8 screws \\
     4 & M2.6$\times$20\,mm pan-head self-tapping screw & \zpart{Z1-104 Rear Arch} + shim $\to$ rear tower \param{2710} + \param{1254} & Use M2.6$\times$18\,mm if real \param{2710} web is 3.0\,mm \\
     2 & M3$\times$12\,mm socket head cap screw + M3 washers & \zpart{Z1-106 Tail Dock} $\to$ \zpart{Z1-104 Rear Arch} & OD 7$\times$0.5\,mm washer preferred \\
     1 & M3$\times$12\,mm socket/pan self-tapping screw & \zpart{Z1-106} / \zpart{Z1-202} $\to$ \zpart{Z1-301 Sensor Pod} lock & Threads into 2.6\,mm pilot \\
     2 & M3$\times$14\,mm countersunk self-tapping screw & \zpart{Z1-101 Deck} (or \zpart{Z1-202}) $\to$ \zpart{Z1-201 Drone Rail} & Side lock screws \\
     2 & M2.6$\times$12\,mm countersunk self-tapping screw & \zpart{Z1-302 Pod Cap} $\to$ \zpart{Z1-301 Sensor Pod} & 2.2\,mm pilots (not M3) \\
-    4 & M3$\times$30\,mm countersunk machine screw & \zpart{Z1-201 Drone Rail} $\to$ Mario 5 bottom plate & Replaces the 4 stock M3$\times$16 frame bolts \\
+    4 & M3$\times$25\,mm countersunk machine screw & \zpart{Z1-201 Drone Rail} $\to$ Mario 5 bottom plate & Replaces the 4 stock M3$\times$16 frame bolts \\
     3 & M3$\times$12\,mm countersunk self-tapping screw & \zpart{Z1-203 Landing Pad} $\to$ \zpart{Z1-202 Belly Dock} & Drone-only configuration \\
     \bottomrule
   \end{tabularx}
@@ -551,14 +551,14 @@ I don't use threadlocker on this build. Check and re-tighten all screws after th
   \item Unscrew only the two stock silver nyloc nuts on top of the centre X-plate behind the front shock tower, leaving the bottom-up steering step screws untouched. Thread one 10\,mm brass female-female hex standoff onto each stud and snug it onto the X-plate, then bolt \zpart{Z1-102 Front Bridge} onto the standoffs with 2$\times$ M3$\times$10 SHCS and washers. If the car's studs are M2.5, put one OD 7\,mm M3 washer underneath each foot and one on top.
   \item Remove the stock rear wing stay (\param{1258}) and all eight stock tower-to-gearbox screws. Hold \zpart{Z1-103 Nose Mount} flush on the front tower and drive 4$\times$ M2.6$\times$16 pan-head screws straight in. Put the nominal 1.0\,mm \zpart{Z1-105 Span Shim} behind the rear tower, hold \zpart{Z1-104 Rear Arch} behind it (with its rear-ear nuts already seated), and start 4$\times$ M2.6$\times$20 screws loosely. Dry-fit \zpart{Z1-101 Deck} across the tops to make sure all five round holes drop in without pulling the towers; swap to 0, 0.5, 1.5, or 2.0\,mm shim if needed, level \zpart{Z1-104}, and tighten the four rear screws.
   \item Bolt \zpart{Z1-106 Tail Dock} onto the flat back of \zpart{Z1-104} with 2$\times$ M3$\times$12 SHCS and washers. Put the MicoVIO inside \zpart{Z1-301 Sensor Pod} (arrow forward, lens down), close \zpart{Z1-302 Pod Cap} with 2$\times$ M2.6$\times$12 CSK screws, slide the pod into \zpart{Z1-106} from the rear, lock it with 1$\times$ M3$\times$12, and zip-tie the cable into the top groove.
-  \item Lay \zpart{Z1-101 Deck} loosely on the three bracket tops. If it rocks, slip \zpart{Z1-107 Deck Shims} onto the screw slots of the low bracket until it sits flat, then tighten all 7$\times$ M3$\times$12 SHCS with no washers. Compress front and rear suspension by hand through full travel to confirm nothing touches.
-  \item Bolt \zpart{Z1-201 Drone Rail} under the Mario 5 bottom plate with 4$\times$ M3$\times$30 CSK bolts (Figure~\ref{fig:drone-rail}). Slide the drone forward into \zpart{Z1-101 Deck} from the rear until it hits the front stop and drive the 2$\times$ M3$\times$14 CSK side lock screws.
+  \item Lay \zpart{Z1-101 Deck} loosely on the three bracket tops. If it rocks, slip \zpart{Z1-107 Deck Shims} onto the screw slots of the low bracket until it sits flat, then tighten all 7$\times$ M3$\times$10 SHCS with no washers. Keep any one stack at 1.5\,mm or less so the screw still comes through its nut. Compress front and rear suspension by hand through full travel to confirm nothing touches.
+  \item Bolt \zpart{Z1-201 Drone Rail} under the Mario 5 bottom plate with 4$\times$ M3$\times$25 CSK bolts (Figure~\ref{fig:drone-rail}). Slide the drone forward into \zpart{Z1-101 Deck} from the rear until it hits the front stop and drive the 2$\times$ M3$\times$14 CSK side lock screws.
 \end{enumerate}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.64\textwidth,trim=0 130 0 30,clip]{../figures/renders/07_drone_with_rail.png}
-  \caption{Mario 5 with \zpart{Z1-201 Drone Rail} bolted underneath using four M3$\times$30 countersunk screws (v1.0 rail shown; v1.1 has 4\,mm taller posts).}
+  \caption{Mario 5 with \zpart{Z1-201 Drone Rail} bolted underneath using four M3$\times$25 countersunk screws (v1.0 rail shown; v1.1 has 4\,mm taller posts and 4\,mm deeper screw pockets).}
   \label{fig:drone-rail}
 \end{figure}
 
@@ -661,16 +661,16 @@ Rather than chase each millimetre, I changed the kit so it no longer needs to be
     \zpart{Z1-101 Deck} & 5 round D3.4 holes, $\pm 2$\,mm slots at the bridge only & All 7 holes are D3.6 slots, $\pm 3.0$\,mm fore-aft, with stadium counterbores of the same depth \\
     \zpart{Z1-102 Front Bridge} & Deck seat at the nose-mount height & Deck seat and nut pockets 2.5\,mm lower; feet and standoffs unchanged \\
     \zpart{Z1-107 Deck Shim} & (none) & New: slotted shims, 0.5 / 1.0 / 1.5 / 2.0\,mm, four of each \\
-    Deck screws & 7$\times$ M3$\times$10 & 7$\times$ M3$\times$12, so the screws still reach through the nuts with up to 3\,mm of shims \\
-    \zpart{Z1-201 Drone Rail} & Posts 3.2\,mm, drone 9.5\,mm above the rail base & Posts 7.2\,mm, drone 13.5\,mm above; dovetail unchanged \\
-    Rail screws & 4$\times$ M3$\times$25 CSK & 4$\times$ M3$\times$30 CSK \\
+    Deck screws & 7$\times$ M3$\times$10 & Same 7$\times$ M3$\times$10; with up to 1.5\,mm of shims they still reach fully through the nuts \\
+    \zpart{Z1-201 Drone Rail} & Posts 3.2\,mm, drone 9.5\,mm above the rail base & Posts 7.2\,mm, drone 13.5\,mm above; screw heads sunk 4\,mm deeper; dovetail unchanged \\
+    Rail screws & 4$\times$ M3$\times$25 CSK & Same 4$\times$ M3$\times$25 CSK, same reach into the frame \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
 The bridge now sits about half a millimetre \emph{below} the other two brackets on purpose. Shims can only raise a bracket, so it is easier to start low and build up than to sand a printed part down. On the car, I lay the deck on loose, see which corner rocks, and stack shims under the low bracket until it sits flat. The $\pm 3$\,mm slots absorb the fore-aft error, and the counterbores are stadiums too, so a screw head never lands on the edge of a round pocket. The three rear screw heads stay 0.8\,mm under the drone rail's path.
 
-On the drone side, the four posts on \zpart{Z1-201 Drone Rail} are 4\,mm longer. That lifts the Mario 5 and its TPU guards clear of the deck, while the dovetail and its 0.15\,mm fit stay exactly the same, so the drone slides in on the rail and nothing else.
+On the drone side, the four posts on \zpart{Z1-201 Drone Rail} are 4\,mm longer. That lifts the Mario 5 and its TPU guards clear of the deck, while the dovetail and its 0.15\,mm fit stay exactly the same, so the drone slides in on the rail and nothing else. Taller posts would normally mean longer screws, and the only M3$\times$30 countersunk screws I have are wood screws. So the four screw heads now sit in 7\,mm pockets 4\,mm up inside the rail, and the same M3$\times$25 machine screws reach exactly as far into the frame as before.
 
 The lesson is simple: when a part has to bolt to something I modelled from estimates, every hole gets a slot and every height gets a shim. The six caliper checks are still worth doing, but the kit no longer depends on them.
 
