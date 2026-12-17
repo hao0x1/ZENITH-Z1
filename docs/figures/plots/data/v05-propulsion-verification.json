@@ -1,0 +1,459 @@
+{
+  "schema_version": 1,
+  "research_date": "2026-11-06",
+  "status": "PUBLISHED_SAME_MOTOR_BENCHMARK_SUPPORTS_FEASIBILITY_EXACT_T5146_ASSEMBLY_UNRESOLVED",
+  "takeoff_pass": null,
+  "hardware_modified": false,
+  "taobao_accessed": false,
+  "blocked_site_workaround_used": false,
+  "installed_identity_from_inventory": {
+    "motor": "北征2207 黑金1960KV",
+    "motor_quantity": 4,
+    "seller": "海龙王模型店",
+    "item_id": "944415112944",
+    "inventory_row": 316,
+    "prop": "T-Motor T5146",
+    "prop_quantity": 4,
+    "source_workbook": "/Volumes/CodexWork/Projects/Hardware-Inventory/outputs/01a0b78d-7252-7471-a1eb-f113afed8325/Hardware-Inventory.xlsx",
+    "source_workbook_read_only": true,
+    "source_workbook_sha256": "909fb42b2619f415f52b4094a5246dd1cdd7e0743757784710ff9fc259570e7f",
+    "ground_motor": "One Hobbywing1621SL is payload, supplies no lift"
+  },
+  "marketed_aliases": [
+    "BZGNSS",
+    "Chuanyun",
+    "北征穿云",
+    "BZ-2207 (uninspected image lead)"
+  ],
+  "legal_manufacturer_independently_verified": false,
+  "exact_taobao_to_export_listing_relationship_proven": false,
+  "confirmed_exact_combination_performance": {
+    "test_voltage_v": null,
+    "sustained_thrust_gf_per_rotor": null,
+    "peak_thrust_gf_per_rotor": null,
+    "current_a": null,
+    "duration_s": null,
+    "temperature_c": null,
+    "actual_installed_motor_net_mass_g": null
+  },
+  "sources": [
+    {
+      "id": "trippy_exact_family",
+      "url": "https://trippy-fpv.com/products/meps-neon-2306-copy",
+      "title": "BZGNSS2207Turbo-Cooled",
+      "source_type": "direct_retailer_claim_not_bench_log",
+      "publication_date": null,
+      "accessed_date": "2026-11-06",
+      "identity": "2207/1960KV/BlackGold",
+      "claimed_motor_mass_g": 32.8,
+      "claimed_peak_thrust_gf": 2190,
+      "claimed_power_w": 1197,
+      "claimed_resistance_milliohm": 57,
+      "test_prop": null,
+      "test_voltage_v": null,
+      "test_duration_s": null,
+      "wire_mass_scope": null,
+      "confidence": "moderate_family_identity_low_unqualified_performance",
+      "accepted_for_takeoff_pass": false,
+      "caveats": [
+        "No original test log/table conditions",
+        "Prose says22.2Vmax despite6S support",
+        "BZONSS typo and unsupported generic marketing",
+        "Own chart shares1,750gf GF51499 and1,990gf GF6032 values with TheDroneFlight;2,190gf prose claim is not supported by either table"
+      ],
+      "own_chart_visually_inspected": true,
+      "own_chart_url": "https://trippy-fpv.com/cdn/shop/files/Sb732184116c34868ade63ebc7b7a0c32w_jpg.avif?v=1764090804&width=1445",
+      "own_chart_peak_5inch_gf": 1750,
+      "own_chart_peak_6inch_gf": 1990
+    },
+    {
+      "id": "thedroneflight_exact_family",
+      "url": "https://thedroneflight.com/collections/mini-quad-motors/products/bzgnss-chuanyun-2207-1960kv-brushless-motor-6s-turbo-cooled-5-inch-fpv-racing-freestyle",
+      "source_type": "Retailer-hosted BZ-2207 KV1960 technical sheet; visually read, original laboratory author unknown",
+      "publication_date": null,
+      "accessed_date": "2026-11-06",
+      "identity": "BZGNSSChuanyun2207/1960KV/6S/BlackGold",
+      "verified_numeric_performance": true,
+      "accepted_for_takeoff_pass": false,
+      "confidence": "Moderate published same-motor benchmark; not independently authenticated or our own measurement",
+      "exact_prop_match": false
+    },
+    {
+      "id": "bilibili_maker_like_account",
+      "url": "https://search.bilibili.com/all?keyword=%E5%8C%97%E5%BE%81%E7%A7%91%E6%8A%80",
+      "source_type": "indexed_first_party_self_description",
+      "accessed_date": "2026-11-06",
+      "account_name": "北征科技",
+      "account_self_description": "北征科技官方",
+      "black_gold_post_title": "北征穿云电机黑金色",
+      "black_gold_post_date": "2025-05-29",
+      "camo2207_post_date": "2025-05-27",
+      "video_or_account_id_resolved": false,
+      "native_video_viewed": false,
+      "access_limitation": "Native page redirected to browser-version page or CAPTCHA; no bypass",
+      "accepted_for_takeoff_pass": false,
+      "confidence": "moderate_alias_evidence_not_legal_factory_verification"
+    },
+    {
+      "id": "b6fpv_build_video",
+      "url": "https://www.bilibili.com/video/BV1vRUUBSEdZ/",
+      "source_type": "original_build_video_indexed_description",
+      "indexed_publication_date": "2025-11-25",
+      "motor": "北征2207/1960KV",
+      "prop": "乾丰51466",
+      "exact_prop_match": false,
+      "qualifying_thrust_log_found": false,
+      "accepted_for_takeoff_pass": false
+    },
+    {
+      "id": "shopee_family_corrob",
+      "url": "https://shopee.co.id/BZGNSS-2207-1960-KV-BRUSHLESS-MOTOR-WITH-TITANIUM-SHAFT-KAWASAKI-STATOR-i.433025784.48655291464",
+      "source_type": "independent_retailer_identity",
+      "publication_date": null,
+      "identity": "BZGNSS2207/1960KV",
+      "images_visually_inspected": false,
+      "accepted_for_takeoff_pass": false
+    },
+    {
+      "id": "ruten_exact_family_photo",
+      "url": "https://www.ruten.com.tw/item/22628059941491/",
+      "image_url": "https://a.rimg.com.tw/c1/1ea/496/queen8188/2/73/22628059941491_959.jpg",
+      "local_image": "/Volumes/CodexWork/Projects/FPV-Drone/references/v05-propulsion/ruten-exact-motor-image-1.jpg",
+      "image_sha256": "69b4826463486f1f6e612111fdd06f598eacaf4e996a9c74ed280c3ee5442a91",
+      "source_type": "Independent direct retailer with branded product photograph",
+      "listing_date": "2026-07-06",
+      "visually_inspected_date": "2026-11-06",
+      "identity": "北征2207/1960KV black gold / gradient / camo",
+      "visible_watermark_company": "东莞市火山口模型科技有限公司",
+      "visible_watermark_domain": "hskrcd.1688.com",
+      "watermark_is_OEM_proof": false,
+      "other_gallery_images_recovered": false,
+      "public_html_access_limitation": "HTTP403; Chrome Cloudflare verification; no bypass",
+      "1688_shopping_route_used": false,
+      "accepted_for_takeoff_pass": false
+    }
+  ],
+  "a959": {
+    "child_source_file": "v05-a959-mass-source-child.json",
+    "exact_component_net_masses_known": false,
+    "planning_running_gear_mass_g": {
+      "low": 200,
+      "reference": 265,
+      "high": 340
+    },
+    "planning_values_are_guaranteed_bounds": false,
+    "new_firsthand_whole_car_reports": [
+      {
+        "url": "https://mysku.club/blog/china-stores/48793.html",
+        "author": "Aloha_",
+        "published_date": "2017-02-19",
+        "modified_date": "2022-05-22",
+        "reported_whole_rtr_mass_g": 580,
+        "scale_image_visually_inspected": false,
+        "is_selected_retained_package_mass": false
+      },
+      {
+        "url": "https://www.isa-sari.com/wltoys-a959-uzaktan-kumandali-araba/",
+        "author": "İsaSarı",
+        "published_date": "2015-08-08",
+        "updated_date": "2015-10-08",
+        "reported_whole_car_with_battery_mass_g": 520,
+        "is_selected_retained_package_mass": false
+      }
+    ],
+    "chinese_firsthand_scope_source": {
+      "url": "https://www.mobile01.com/topicdetail.php?f=368&t=4522487",
+      "published_date": "2015-09-02",
+      "stock_plastic_vs_metal_upgrade_distinguished": true,
+      "numeric_installed_mass": null
+    },
+    "rejected_dealer_mass": {
+      "url": "https://hobbyfactory.fi/en/p60941/wltoys-wa949-23-differential-mechanism-a949-a959-a969-a979",
+      "part": "A949-23",
+      "reported_g": 15,
+      "includes_packaging_explicitly": true,
+      "accepted_installed_g": null
+    }
+  },
+  "screening": {
+    "target_twr": 2,
+    "target_is_project_engineering_screen_not_certification": true,
+    "bare_motor_installation_factor": 0.8,
+    "factor_is_assumption_not_measurement": true,
+    "formulas_for_mass_M_grams": {
+      "average_hover_gf_each": "M/4",
+      "installed_target_gf_each": "M/2",
+      "bare_bench_target_gf_each_with_assumed_loss": "M/1.6"
+    },
+    "examples": [
+      {
+        "takeoff_mass_g": 1000,
+        "hover_gf_each": 250,
+        "installed_target_gf_each": 500,
+        "bare_bench_target_gf_each": 625
+      },
+      {
+        "takeoff_mass_g": 1100,
+        "hover_gf_each": 275,
+        "installed_target_gf_each": 550,
+        "bare_bench_target_gf_each": 687.5
+      },
+      {
+        "takeoff_mass_g": 1200,
+        "hover_gf_each": 300,
+        "installed_target_gf_each": 600,
+        "bare_bench_target_gf_each": 750
+      },
+      {
+        "takeoff_mass_g": 1300,
+        "hover_gf_each": 325,
+        "installed_target_gf_each": 650,
+        "bare_bench_target_gf_each": 812.5
+      },
+      {
+        "takeoff_mass_g": 1400,
+        "hover_gf_each": 350,
+        "installed_target_gf_each": 700,
+        "bare_bench_target_gf_each": 875
+      },
+      {
+        "takeoff_mass_g": 1500,
+        "hover_gf_each": 375,
+        "installed_target_gf_each": 750,
+        "bare_bench_target_gf_each": 937.5
+      }
+    ],
+    "V05_final_native_mass_received": false,
+    "V04_reference_only": [
+      {
+        "battery": "Tattu1300",
+        "takeoff_mass_g": 1222.068011498,
+        "bare_bench_target_gf_each": 763.79250718625
+      },
+      {
+        "battery": "OVONIC2600",
+        "takeoff_mass_g": 1400.068011498,
+        "bare_bench_target_gf_each": 875.04250718625
+      }
+    ],
+    "actual_twr": null,
+    "seller2190_used_in_verified_budget": false,
+    "same_motor_other_prop_benchmark_gf": 1750,
+    "same_motor_benchmark_is_T5146_result": false,
+    "hypothetical_retained_thrust_sensitivity": {
+      "retained_fraction_of_bare_GF51499_peak": 0.5,
+      "fraction_is_verified_lower_bound": false,
+      "separate_assumed_installation_factor": 0.8,
+      "computed_installed_thrust_gf_each": 700,
+      "computed_mass_ceiling_g_at_target_TWR2": 1400,
+      "purpose": "Feasibility sensitivity only; not T5146 derating guarantee"
+    },
+    "four_motors_published_peak_current_sum_a": 200.332,
+    "battery_can_supply_published_sum_proven": false
+  },
+  "search_domains_targeted": [
+    "bilibili.com",
+    "tieba.baidu.com",
+    "5imx.com",
+    "rcgroups.com",
+    "intofpv.com",
+    "douyin.com",
+    "mobile01.com",
+    "original teardown blogs",
+    "independent direct retailers"
+  ],
+  "search_terms": [
+    "北征2207黑金1960KV",
+    "944415112944",
+    "北征穿云",
+    "北征科技",
+    "BZGNSSChuanyun2207",
+    "BZ-2207",
+    "推力/拉力/实测/测试/称重",
+    "T5146",
+    "A959/A949 exact part numbers"
+  ],
+  "excluded_as_exact_proof": [
+    "Other manufacturer2207curves",
+    "Gemfan or乾丰different prop curves",
+    "AIgenerated community advice",
+    "Shipping/grossweights",
+    "A959-B ormetalupgrade parts",
+    "Mismatchedwheel dimensions",
+    "Unverifiedsearchimagecaptions"
+  ],
+  "next_evidence_gates": [
+    "Final V05 mass ledger including reconciliation of new 36 g-with-leads motor reference",
+    "Exact T5146 test conditions including loaded voltage/current/time/temperature",
+    "Assembled aircraft battery supply, airflow and thermal/control assessment",
+    "Physical verification before flight clearance"
+  ],
+  "chart_visually_inspected": true,
+  "published_benchmark_supports_feasibility": true,
+  "published_same_motor_chart": {
+    "url": "https://thedroneflight.com/cdn/shop/files/S724d655b79804e8eb4455a003cd99872m.webp?v=1761787473&width=1080",
+    "local_asset": "/Volumes/CodexWork/Projects/FPV-Drone/references/v05-propulsion/BZ-2207-KV1960-published-test-chart.webp",
+    "sha256": "582b9a90497aaa11c8dab179a8e913326000a18a898bca30a9f4999715d4d75f",
+    "bytes": 201290,
+    "retrieved_via": "Normal Chrome navigation to public image and ordinary media download; no proxy or authentication bypass",
+    "visually_inspected": true,
+    "accessed_date": "2026-11-06",
+    "publication_date": null,
+    "original_laboratory_author": null,
+    "model_printed": "BZ-2207 KV1960",
+    "published_mass_including_leads_g": 36,
+    "published_mass_excluding_leads_g": 32.8,
+    "lead_spec": "20AWG150mm",
+    "rated_lipo_cells": [
+      2,
+      6
+    ],
+    "published_peak_current_a": 52.5,
+    "published_max_power_w": 1197,
+    "published_internal_resistance_milliohm": 57,
+    "shaft_material": "TC4",
+    "shaft_diameter_mm": 4,
+    "configuration": "12N14P",
+    "magnet": "N55SH curved",
+    "no_load_current_at_10v_a": 1.2,
+    "mass_confidence": "Published same-model sheet; actual cut leads/installed specimen not weighed",
+    "curves": [
+      {
+        "propeller": "GF51499-3",
+        "exact_T5146_match": false,
+        "published_temperature_value": 85.6,
+        "temperature_unit": null,
+        "temperature_unit_note": "Degree symbol only; Celsius not explicitly printed in table",
+        "temperature_location_ambient_duration": null,
+        "rows": [
+          {
+            "throttle_pct": 20,
+            "rpm": 10136.9,
+            "thrust_gf": 450,
+            "voltage_v": 24.93,
+            "current_a": 2,
+            "input_power_w": 49.86,
+            "efficiency_gf_per_w": 9.0253
+          },
+          {
+            "throttle_pct": 40,
+            "rpm": 16440.6,
+            "thrust_gf": 710,
+            "voltage_v": 24.07,
+            "current_a": 7.345,
+            "input_power_w": 176.79415,
+            "efficiency_gf_per_w": 4.016
+          },
+          {
+            "throttle_pct": 60,
+            "rpm": 22116.4,
+            "thrust_gf": 1060,
+            "voltage_v": 24.09,
+            "current_a": 17.019,
+            "input_power_w": 409.98771,
+            "efficiency_gf_per_w": 2.5854
+          },
+          {
+            "throttle_pct": 80,
+            "rpm": 26637,
+            "thrust_gf": 1430,
+            "voltage_v": 23.92,
+            "current_a": 31.256,
+            "input_power_w": 747.64352,
+            "efficiency_gf_per_w": 1.9127
+          },
+          {
+            "throttle_pct": 100,
+            "rpm": 29755,
+            "thrust_gf": 1750,
+            "voltage_v": 23.83,
+            "current_a": 50.083,
+            "input_power_w": 1193.47789,
+            "efficiency_gf_per_w": 1.4663
+          }
+        ]
+      },
+      {
+        "propeller": "GF6032-3",
+        "exact_T5146_match": false,
+        "published_temperature_value": 79.1,
+        "temperature_unit": null,
+        "temperature_unit_note": "Degree symbol only; Celsius not explicitly printed in table",
+        "temperature_location_ambient_duration": null,
+        "rows": [
+          {
+            "throttle_pct": 20,
+            "rpm": 9568.2,
+            "thrust_gf": 480,
+            "voltage_v": 23.84,
+            "current_a": 2.105,
+            "input_power_w": 50.1832,
+            "efficiency_gf_per_w": 9.565
+          },
+          {
+            "throttle_pct": 40,
+            "rpm": 15578.8,
+            "thrust_gf": 820,
+            "voltage_v": 23.54,
+            "current_a": 8.016,
+            "input_power_w": 188.69664,
+            "efficiency_gf_per_w": 4.3456
+          },
+          {
+            "throttle_pct": 60,
+            "rpm": 20569.4,
+            "thrust_gf": 1240,
+            "voltage_v": 23.33,
+            "current_a": 18.576,
+            "input_power_w": 433.37808,
+            "efficiency_gf_per_w": 2.8612
+          },
+          {
+            "throttle_pct": 80,
+            "rpm": 24349,
+            "thrust_gf": 1640,
+            "voltage_v": 23.08,
+            "current_a": 33.042,
+            "input_power_w": 762.60936,
+            "efficiency_gf_per_w": 2.1505
+          },
+          {
+            "throttle_pct": 100,
+            "rpm": 27224.1,
+            "thrust_gf": 1990,
+            "voltage_v": 22.8,
+            "current_a": 52.501,
+            "input_power_w": 1197.0228,
+            "efficiency_gf_per_w": 1.6625
+          }
+        ]
+      }
+    ],
+    "independent_lab_authentication": false,
+    "ESC_supply_instruments_calibration_duration_stated": false,
+    "accepted_as_sustained_rating": false,
+    "exact_T5146_match": false,
+    "retailer2190_claim_supported_by_sheet": false,
+    "highest_5inch_table_gf": 1750,
+    "highest_6inch_table_gf": 1990,
+    "transcription_check": "All ten reported power values equal voltage times current within displayed rounding; curves monotonic",
+    "takes_place_of_search_caption_only_lead": true,
+    "duplicate_publication": {
+      "url": "https://trippy-fpv.com/cdn/shop/files/Sb732184116c34868ade63ebc7b7a0c32w_jpg.avif?v=1764090804&width=1445",
+      "publisher": "TrippyFPV",
+      "visually_inspected": true,
+      "inspected_date": "2026-11-06",
+      "same_table_values_confirmed": true,
+      "independent_second_bench_test": false,
+      "note": "Same BZ-2207 specifications and two curves; alternate color scheme. Supports shared published sheet rather than an independent replication.",
+      "own_seller2190_claim_supported_by_chart": false
+    }
+  },
+  "mass_update_guidance": {
+    "four_full_lead_motor_reference_g": 144,
+    "old_four_motor_allowance_g": 132,
+    "difference_g": 12,
+    "actual_installed_delta_g": null,
+    "note": "Use36g published with full leads as model reference in new ledger if lead mass not separately counted; reconcile installed cut leads and harness. Do not silently rewrite old V04 historical assumptions."
+  }
+}

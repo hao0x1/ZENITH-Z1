@@ -1,0 +1,333 @@
+\documentclass[border=12pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage[normalem]{ulem}
+\usepackage[RPvoltages]{circuitikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+% Macro: pure orthogonal TX/RX crossover from left (x0) to right (x1)
+% Top wire starts at (x0, yH) and ends at (x1, yL)  [arrow dir #5]
+% Bot wire starts at (x0, yL) and ends at (x1, yH)  [arrow dir #6]
+% Uses one crisp 90-deg crossing at (xB, yL) with a vertical semicircular jump.
+\newcommand{\orthocross}[8]{%
+  % #1=x0, #2=x1, #3=yH, #4=yL, #5=xA, #6=xB, #7=styleA (yH->yL), #8=styleB (yL->yH)
+  % Wait: let's route Wire A (yH -> yL) and Wire B (yL -> yH)
+  % Wire A: (x0, yH) -> (xA, yH) -> (xA, yL) -> (x1, yL)
+  % Wire B: (x0, yL) -> (x0s, yL) -> (x0s, yLow) -> (xB, yLow) -> (xB, yL - r) [hop] (xB, yL + r) -> (xB, yH) -> (x1, yH)
+  \pgfmathsetmacro{\xzeroS}{#5 - 0.50}
+  \pgfmathsetmacro{\yLow}{#4 - 0.28}
+  \pgfmathsetmacro{\rhop}{0.095}
+  \pgfmathsetmacro{\yHopLo}{#4 - \rhop}
+  \pgfmathsetmacro{\yHopHi}{#4 + \rhop}
+  \draw[#7] (#1, #3) -- (#5, #3) -- (#5, #4) -- (#2, #4);
+  \draw[#8] (#1, #4) -- (\xzeroS, #4) -- (\xzeroS, \yLow) -- (#6, \yLow)
+            -- (#6, \yHopLo) arc[start angle=-90, end angle=90, radius=\rhop]
+            -- (#6, #3) -- (#2, #3);
+}
+
+\begin{document}
+\begin{circuitikz}[
+  >=Stealth,
+  font=\footnotesize,
+  wire/.style={line width=0.6pt, black},
+  bus/.style={line width=0.95pt, black},
+  pwr/.style={line width=0.8pt, black},
+  remwire/.style={line width=0.5pt, black!42, densely dashed},
+  blk/.style={draw=black, line width=0.85pt, fill=white, rectangle, rounded corners=0pt},
+  remblk/.style={draw=black!42, line width=0.65pt, densely dashed, fill=white, rectangle, rounded corners=0pt},
+  conn/.style={draw=black, line width=0.6pt, fill=white, rectangle, rounded corners=0pt, inner sep=1.5pt},
+  dot/.style={circle, fill=black, inner sep=0pt, minimum size=2.3pt},
+  pinlbl/.style={font=\scriptsize\ttfamily, inner sep=1.5pt},
+  netlbl/.style={font=\scriptsize, inner sep=1.5pt},
+  sublbl/.style={font=\scriptsize, text=black!65, inner sep=1pt},
+  remlbl/.style={font=\scriptsize, text=black!48, inner sep=1pt},
+]
+
+% ============================================================
+% CENTRAL BLOCK: SpeedyBee F405 V4 Flight Controller
+% x in [-3.0, +3.0], y in [-4.7, +4.7]
+% ============================================================
+\draw[blk] (-3.0, -4.7) rectangle (3.0, 4.7);
+
+% FC header (clean margins inside box)
+\node[font=\small\bfseries, align=center] at (0, 4.22) {SpeedyBee F405 V4};
+\node[sublbl, align=center] at (0, 3.80) {STM32F405 $\cdot$ ArduCopter 4.7.2};
+\draw[black!25, line width=0.4pt] (-2.65, 3.48) -- (2.65, 3.48);
+
+% Internal rail & DMA summary (placed in clean vertical bands with zero overlap)
+\node[netlbl, align=center] at (0, 2.20) {\textbf{5\,V BEC:} 2--3\,A rated\\RX + GPS + MicoVIO $< 0.5\,\mathrm{A}$};
+\draw[black!25, line width=0.4pt] (-1.50, 1.50) -- (1.50, 1.50);
+\node[netlbl, align=center] at (0, 0.05) {\textbf{9\,V BEC} (3\,A)\\DJI plug pin 1};
+\draw[black!25, line width=0.4pt] (-1.20, -0.62) -- (1.20, -0.62);
+\node[sublbl, align=center] at (0, -1.78) {USART6: DMA\\USART3: no DMA\\8\,GB microSD log};
+
+% ------------------------------------------------------------
+% FC LEFT-SIDE PADS / PLUGS
+% ------------------------------------------------------------
+% 1) DJI 6-pin plug (UART1) on upper-left: y = 2.95 .. 1.45
+\draw[conn] (-3.40, 1.15) rectangle (-3.0, 3.25);
+\node[font=\tiny, rotate=90] at (-3.20, 2.20) {DJI 6-pin};
+\coordinate (fc_dji_9v) at (-3.40, 2.95);
+\coordinate (fc_dji_g)  at (-3.40, 2.45);
+\coordinate (fc_dji_t1) at (-3.40, 1.95);
+\coordinate (fc_dji_r1) at (-3.40, 1.45);
+
+\node[pinlbl, anchor=west] at (-2.92, 2.95) {9V (p1)};
+\node[pinlbl, anchor=west] at (-2.92, 2.45) {G};
+\node[pinlbl, anchor=west] at (-2.92, 1.95) {T1};
+\node[pinlbl, anchor=west] at (-2.92, 1.45) {R1};
+\node[sublbl, anchor=west] at (-2.92, 0.95) {UART1};
+
+% 2) UART2 pads (ELRS) on lower-left: y = -1.10 .. -2.60
+\coordinate (fc_u2_5v) at (-3.0, -1.10);
+\coordinate (fc_u2_g)  at (-3.0, -1.60);
+\coordinate (fc_u2_t2) at (-3.0, -2.10);
+\coordinate (fc_u2_r2) at (-3.0, -2.60);
+
+\foreach \p in {fc_u2_5v, fc_u2_g, fc_u2_t2, fc_u2_r2} {
+  \draw[fill=white, draw=black, line width=0.55pt] ($(\p)+(-0.15,-0.09)$) rectangle ($(\p)+(0,0.09)$);
+}
+\node[pinlbl, anchor=west] at (-2.92, -1.10) {5V};
+\node[pinlbl, anchor=west] at (-2.92, -1.60) {G};
+\node[pinlbl, anchor=west] at (-2.92, -2.10) {T2};
+\node[pinlbl, anchor=west] at (-2.92, -2.60) {R2};
+\node[sublbl, anchor=west] at (-2.92, -3.10) {UART2};
+
+% ------------------------------------------------------------
+% FC RIGHT-SIDE PADS
+% ------------------------------------------------------------
+% 3) UART6 pads (MicoVIO) on upper-right: G, 5V, R6, T6 -> visually crosses to GVRT (G, V, R, T)!
+\coordinate (fc_u6_g)  at (3.0, 2.95);
+\coordinate (fc_u6_5v) at (3.0, 2.45);
+\coordinate (fc_u6_r6) at (3.0, 1.95);
+\coordinate (fc_u6_t6) at (3.0, 1.45);
+
+\foreach \p in {fc_u6_g, fc_u6_5v, fc_u6_r6, fc_u6_t6} {
+  \draw[fill=white, draw=black, line width=0.55pt] ($(\p)+(0,-0.09)$) rectangle ($(\p)+(0.15,0.09)$);
+}
+\node[pinlbl, anchor=east] at (2.92, 2.95) {G};
+\node[pinlbl, anchor=east] at (2.92, 2.45) {5V};
+\node[pinlbl, anchor=east] at (2.92, 1.95) {R6};
+\node[pinlbl, anchor=east] at (2.92, 1.45) {T6};
+\node[sublbl, anchor=east] at (2.92, 0.95) {UART6 (DMA)};
+
+% 4) UART3 pads (M10 GPS + removed MTF-02P) on lower-right: G, 5V, T3, R3
+\coordinate (fc_u3_g)  at (3.0, -1.10);
+\coordinate (fc_u3_5v) at (3.0, -1.60);
+\coordinate (fc_u3_t3) at (3.0, -2.10);
+\coordinate (fc_u3_r3) at (3.0, -2.60);
+
+\foreach \p in {fc_u3_g, fc_u3_5v, fc_u3_t3, fc_u3_r3} {
+  \draw[fill=white, draw=black, line width=0.55pt] ($(\p)+(0,-0.09)$) rectangle ($(\p)+(0.15,0.09)$);
+}
+\node[pinlbl, anchor=east] at (2.92, -1.10) {G};
+\node[pinlbl, anchor=east] at (2.92, -1.60) {5V};
+\node[pinlbl, anchor=east] at (2.92, -2.10) {T3};
+\node[pinlbl, anchor=east] at (2.92, -2.60) {R3};
+\node[sublbl, anchor=east] at (2.92, -3.10) {UART3 (no DMA)};
+
+% ------------------------------------------------------------
+% FC BOTTOM PLUG: ESC 8-pin
+% ------------------------------------------------------------
+\draw[conn] (-1.65, -5.05) rectangle (1.65, -4.70);
+\node[font=\scriptsize] at (0, -4.875) {ESC 8-pin plug};
+\coordinate (fc_esc_vbat) at (-1.20, -5.05);
+\coordinate (fc_esc_curr) at (-0.55, -5.05);
+\coordinate (fc_esc_gnd)  at ( 0.10, -5.05);
+\coordinate (fc_esc_m)    at ( 0.95, -5.05);
+
+\node[pinlbl, anchor=south] at (-1.20, -4.62) {VBAT};
+\node[pinlbl, anchor=south] at (-0.55, -4.62) {CUR};
+\node[pinlbl, anchor=south] at ( 0.10, -4.62) {G};
+\node[pinlbl, anchor=south] at ( 0.95, -4.62) {M1--4};
+
+% ============================================================
+% PERIPHERAL 1 (Upper-Left): DJI O4 Lite Air Unit (UART1)
+% ============================================================
+\draw[blk] (-12.5, 1.10) rectangle (-8.4, 3.35);
+\node[font=\small\bfseries, align=center] at (-10.75, 2.72) {DJI O4 Lite};
+\node[sublbl, align=center] at (-10.75, 2.22) {Air unit (HD OSD)};
+\node[sublbl, align=center] at (-10.75, 1.78) {6-pin plug};
+
+\coordinate (o4_9v) at (-8.4, 2.95);
+\coordinate (o4_g)  at (-8.4, 2.45);
+\coordinate (o4_rx) at (-8.4, 1.95);
+\coordinate (o4_tx) at (-8.4, 1.45);
+
+\node[pinlbl, anchor=east] at (-8.48, 2.95) {9V};
+\node[pinlbl, anchor=east] at (-8.48, 2.45) {GND};
+\node[pinlbl, anchor=east] at (-8.48, 1.95) {RX};
+\node[pinlbl, anchor=east] at (-8.48, 1.45) {TX};
+
+% Wires: DJI O4 Lite <-> FC DJI 6-pin plug
+\draw[pwr]      (fc_dji_9v) -- (o4_9v);
+\draw[wire]     (fc_dji_g)  -- (o4_g);
+\draw[wire, ->] (fc_dji_t1) -- (o4_rx);
+\draw[wire, <-] (fc_dji_r1) -- (o4_tx);
+
+\node[netlbl, align=center] at (-5.95, 3.78) {\textbf{SERIAL1} $\cdot$ \texttt{PROTO 42} (DisplayPort)\\115\,200\,baud (\texttt{BAUD 115})};
+\node[netlbl, anchor=south] at (-5.90, 2.98) {pin 1 = 9\,V (not 5\,V)};
+\node[sublbl, align=center] at (-5.90, 1.05) {unchanged (factory 6-pin lead)};
+
+% ============================================================
+% PERIPHERAL 2 (Lower-Left): ELRS Receiver (UART2)
+% ============================================================
+\draw[blk] (-12.5, -2.95) rectangle (-8.4, -0.70);
+\node[font=\small\bfseries, align=center] at (-10.75, -1.35) {ELRS Receiver};
+\node[sublbl, align=center] at (-10.75, -1.82) {2.4\,GHz CRSF};
+\node[sublbl, align=center] at (-10.75, -2.25) {CH1--7 $\cdot$ telem off};
+
+\coordinate (elrs_5v) at (-8.4, -1.10);
+\coordinate (elrs_g)  at (-8.4, -1.60);
+\coordinate (elrs_tx) at (-8.4, -2.10);
+\coordinate (elrs_rx) at (-8.4, -2.60);
+
+\node[pinlbl, anchor=east] at (-8.48, -1.10) {5V};
+\node[pinlbl, anchor=east] at (-8.48, -1.60) {GND};
+\node[pinlbl, anchor=east] at (-8.48, -2.10) {TX};
+\node[pinlbl, anchor=east] at (-8.48, -2.60) {RX};
+
+% Wires: ELRS <-> FC UART2 (pure orthogonal TX/RX crossover!)
+% Left (x=-8.4): TX at y=-2.10 (yH), RX at y=-2.60 (yL)
+% Right (x=-3.15): T2 at y=-2.10 (yH), R2 at y=-2.60 (yL)
+% TX (-8.4, -2.10) -> R2 (-3.15, -2.60)  [wire, ->]
+% RX (-8.4, -2.60) <- T2 (-3.15, -2.10)  [wire, <-]
+\draw[pwr]  ($(fc_u2_5v)+(-0.15,0)$) -- (elrs_5v);
+\draw[wire] ($(fc_u2_g)+(-0.15,0)$)  -- (elrs_g);
+\orthocross{-8.40}{-3.15}{-2.10}{-2.60}{-5.95}{-5.45}{wire, ->}{wire, <-}
+
+\node[netlbl, align=center] at (-5.78, -0.35) {\textbf{SERIAL2} $\cdot$ \texttt{PROTO 23} (CRSF)\\auto baud $\cdot$ \texttt{RSSI\_TYPE = 3}};
+\node[sublbl, align=center] at (-5.78, -3.22) {unchanged $\cdot$ TX/RX crossed};
+
+% ============================================================
+% PERIPHERAL 3 (Upper-Right): MicoAir MicoVIO (UART6)
+% ============================================================
+\draw[blk] (8.6, 1.00) rectangle (12.7, 3.45);
+% GH1.25 4-pin housing on left edge of MicoVIO
+\draw[conn] (8.20, 1.15) rectangle (8.6, 3.25);
+\node[font=\tiny, rotate=90] at (8.40, 2.20) {GH1.25};
+
+\node[font=\small\bfseries, align=center] at (10.85, 2.85) {MicoAir MicoVIO};
+\node[sublbl, align=center] at (10.85, 2.38) {Camera + IMU + ToF};
+\node[sublbl, align=center] at (10.85, 1.94) {5\,V / $\approx 200\,\mathrm{mA}$ (1\,W)};
+\node[sublbl, align=center] at (10.85, 1.50) {case marked \texttt{GVRT}};
+
+\coordinate (vio_g) at (8.20, 2.95);
+\coordinate (vio_v) at (8.20, 2.45);
+\coordinate (vio_r) at (8.20, 1.95);
+\coordinate (vio_t) at (8.20, 1.45);
+
+\node[pinlbl, anchor=west] at (8.68, 2.95) {G};
+\node[pinlbl, anchor=west] at (8.68, 2.45) {V};
+\node[pinlbl, anchor=west] at (8.68, 1.95) {R};
+\node[pinlbl, anchor=west] at (8.68, 1.45) {T};
+
+% Wires: FC UART6 <-> MicoVIO (G->G, 5V->V, R6<-T, T6->R: visually crossed!)
+% Left (x=3.15): R6 at y=1.95 (yH), T6 at y=1.45 (yL)
+% Right (x=8.20): R at y=1.95 (yH), T at y=1.45 (yL)
+% R6 (3.15, 1.95) <- T (8.20, 1.45)  [wire, <-]
+% T6 (3.15, 1.45) -> R (8.20, 1.95)  [wire, ->]
+\draw[wire] ($(fc_u6_g)+(0.15,0)$)  -- (vio_g);
+\draw[pwr]  ($(fc_u6_5v)+(0.15,0)$) -- (vio_v);
+\orthocross{3.15}{8.20}{1.95}{1.45}{5.45}{5.95}{wire, <-}{wire, ->}
+
+\node[netlbl, align=center] at (5.68, 3.75) {\textbf{SERIAL6} $\cdot$ \texttt{PROTO 2} (MAVLink2)\\921\,600\,baud (\texttt{BAUD 921}, fixed)};
+\node[sublbl, align=center] at (5.68, 0.82) {30\,cm cable $\cdot$ R$\to$T6, T$\to$R6 (crossed)};
+
+% ============================================================
+% PERIPHERAL 4 (Lower-Right): M10 GPS (UART3) + Removed MTF-02P
+% ============================================================
+\draw[blk] (8.6, -2.95) rectangle (12.7, -0.70);
+\node[font=\small\bfseries, align=center] at (10.90, -1.35) {M10 GPS};
+\node[sublbl, align=center] at (10.90, -1.82) {u-blox M10};
+\node[sublbl, align=center] at (10.90, -2.25) {moved from UART6};
+
+\coordinate (gps_g)  at (8.6, -1.10);
+\coordinate (gps_5v) at (8.6, -1.60);
+\coordinate (gps_tx) at (8.6, -2.10);
+\coordinate (gps_rx) at (8.6, -2.60);
+
+\node[pinlbl, anchor=west] at (8.68, -1.10) {GND};
+\node[pinlbl, anchor=west] at (8.68, -1.60) {5V};
+\node[pinlbl, anchor=west] at (8.68, -2.10) {TX};
+\node[pinlbl, anchor=west] at (8.68, -2.60) {RX};
+
+% Wires: FC UART3 <-> M10 GPS (T3->RX, R3<-TX, pure orthogonal crossover!)
+% Left (x=3.15): T3 at y=-2.10 (yH), R3 at y=-2.60 (yL)
+% Right (x=8.60): TX at y=-2.10 (yH), RX at y=-2.60 (yL)
+% T3 (3.15, -2.10) -> RX (8.60, -2.60) [wire, ->]
+% R3 (3.15, -2.60) <- TX (8.60, -2.10) [wire, <-]
+\draw[wire] ($(fc_u3_g)+(0.15,0)$)  -- (gps_g);
+\draw[pwr]  ($(fc_u3_5v)+(0.15,0)$) -- (gps_5v);
+\orthocross{3.15}{8.60}{-2.10}{-2.60}{5.85}{6.35}{wire, ->}{wire, <-}
+
+\node[netlbl, align=center] at (5.88, -0.35) {\textbf{SERIAL3} $\cdot$ \texttt{PROTO 5} (GPS)\\auto / 57\,600\,baud};
+
+% Removed MTF-02P note (light grey dashed, struck through, below M10 GPS, no connecting lines)
+\draw[remblk] (8.45, -5.15) rectangle (12.85, -3.65);
+\node[remlbl, align=center] at (10.65, -4.06) {\sout{MTF-02P optical flow}};
+\node[remlbl, align=center] at (10.65, -4.64) {removed from T3/R3\\115\,200\,baud MSP $\cdot$ coated lens};
+
+% ============================================================
+% BOTTOM SECTION: 6S Battery -> 60A 4-in-1 ESC -> M1--M4
+% ============================================================
+\draw[blk] (-3.0, -8.55) rectangle (3.0, -6.25);
+\node[font=\small\bfseries, align=center] at (0, -6.95) {60\,A 4-in-1 ESC};
+\node[sublbl, align=center] at (0, -7.42) {SpeedyBee BLS 60A};
+\node[sublbl, align=center] at (0, -7.85) {DShot600 (\texttt{MOT\_PWM\_TYPE = 6})};
+
+% ESC top plug (8-pin)
+\draw[conn] (-1.65, -6.25) rectangle (1.65, -5.90);
+\node[font=\scriptsize] at (0, -6.075) {ESC 8-pin plug};
+
+\draw[pwr]  (fc_esc_vbat) -- (-1.20, -5.90);
+\draw[wire] (fc_esc_curr) -- (-0.55, -5.90);
+\draw[wire] (fc_esc_gnd)  -- ( 0.10, -5.90);
+\draw[bus]  (fc_esc_m)    -- ( 0.95, -5.90);
+% Bus slash on M1--M4
+\draw[wire] (0.81, -5.56) -- (1.09, -5.38);
+\node[netlbl, anchor=west] at (1.16, -5.47) {4$\times$ DShot600};
+
+% Left of ESC: 6S Battery (battery1) + XT60
+\coordinate (esc_batt_p) at (-3.0, -6.90);
+\coordinate (esc_batt_n) at (-3.0, -7.90);
+\node[pinlbl, anchor=west] at (-2.92, -6.90) {B+};
+\node[pinlbl, anchor=west] at (-2.92, -7.90) {B-};
+
+% XT60 connector
+\draw[conn] (-6.50, -8.10) rectangle (-5.75, -6.70);
+\node[font=\scriptsize, rotate=90] at (-6.125, -7.40) {XT60};
+
+\draw[pwr] (-5.75, -6.90) -- (esc_batt_p);
+\draw[pwr] (-5.75, -7.90) -- (esc_batt_n);
+\node[netlbl, anchor=south] at (-4.38, -6.86) {$V_{\text{bat}}$};
+\node[netlbl, anchor=north] at (-4.38, -7.94) {GND};
+
+% Battery symbol well left of XT60, label stacked cleanly on its left
+\draw[pwr] (-8.40, -7.90) to[battery1] (-8.40, -6.90);
+\draw[pwr] (-8.40, -6.90) -- (-6.50, -6.90);
+\draw[pwr] (-8.40, -7.90) -- (-6.50, -7.90);
+\node[dot] at (-7.45, -7.90) {};
+\draw (-7.45, -7.90) node[rground, scale=0.75] {};
+\node[netlbl, anchor=south] at (-7.45, -6.86) {$+$};
+
+\node[font=\small\bfseries, anchor=east] at (-9.05, -7.08) {6S Pack};
+\node[sublbl, anchor=east] at (-9.05, -7.48) {5000\,mAh Li-ion};
+\node[sublbl, anchor=east] at (-9.05, -7.84) {18.0--25.2\,V};
+
+% Calibration scale parameters cleanly centered under ESC
+\node[sublbl, align=center] at (0, -8.95) {\texttt{BATT\_VOLT\_MULT = 11.0} $\cdot$ \texttt{BATT\_AMP\_PERVLT = 25.0}};
+
+% Right of ESC: 4 brushless motors M1--M4
+\draw[blk] (6.1, -8.35) rectangle (10.3, -6.45);
+\node[font=\small\bfseries, align=center] at (8.20, -7.00) {Motors M1--M4};
+\node[sublbl, align=center] at (8.20, -7.46) {5-in quad-X (props-in)};
+\node[sublbl, align=center] at (8.20, -7.88) {\texttt{FRAME\_TYPE = 12}};
+
+\draw[bus] (3.0, -7.40) -- (6.1, -7.40);
+\draw[wire] (4.40, -7.57) -- (4.70, -7.23);
+\node[netlbl, anchor=south] at (4.55, -7.20) {4$\times$ 3-phase};
+
+\end{circuitikz}
+\end{document}

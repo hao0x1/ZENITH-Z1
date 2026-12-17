@@ -1,0 +1,44 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{zenith}
+% Layout
+\RequirePackage[a4paper,margin=24mm,top=22mm,bottom=26mm]{geometry}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{lmodern}
+\RequirePackage{microtype}
+\RequirePackage{parskip}
+% Figures, tables, units
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{array}
+\RequirePackage{siunitx}
+\sisetup{detect-all, per-mode=symbol}
+\RequirePackage[siunitx]{circuitikz}
+\RequirePackage{float}
+\RequirePackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+% Captions: small, centred, italic, like a lab notebook
+\RequirePackage[font={small,it},labelfont={it},labelsep=period,skip=6pt]{caption}
+% Headings: plain, no colour
+\RequirePackage{titlesec}
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{}{0em}{}
+\titlespacing*{\section}{0pt}{18pt}{6pt}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+% Header/footer: one thin rule, page number
+\RequirePackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small ZENITH Z1}
+\fancyhead[R]{\small\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+% Links: black
+\RequirePackage[hidelinks]{hyperref}
+% Code / params
+\RequirePackage{fancyvrb}
+\RequirePackage{xcolor}
+% Helpers
+\newcommand{\zpart}[1]{\textsc{#1}}
+\newcommand{\sw}[1]{\textsf{\textbf{#1}}} % radio switch names: SA, SB ...
+\newcommand{\param}[1]{\texttt{#1}}
