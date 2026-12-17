@@ -1,0 +1,198 @@
+\documentclass[border=5pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, calc, positioning}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >=Stealth,
+  state/.style={
+    rectangle, draw=black, line width=0.65pt, fill=white,
+    minimum height=1.20cm, align=center, inner xsep=5pt, inner ysep=4pt
+  },
+  groupbox/.style={
+    rectangle, draw=black!55, line width=0.5pt, densely dashed
+  },
+  subgroup/.style={
+    rectangle, draw=black!45, line width=0.45pt, dotted
+  },
+  arr/.style={->, line width=0.55pt, black, >={Stealth[length=4.8pt, width=3.2pt]}},
+  darr/.style={->, line width=0.55pt, black, densely dashed, >={Stealth[length=4.8pt, width=3.2pt]}},
+  lbl/.style={font=\scriptsize, align=center, inner sep=1.5pt},
+  gtitle/.style={font=\scriptsize\bfseries, text=black!85, anchor=north west, inner sep=0pt}
+]
+
+% ============================================================
+% State nodes
+% ============================================================
+\node[state, minimum width=2.75cm] (FLY) at (0, 0) {%
+  \textbf{FLY (disarmed)}\\[1pt]
+  {\scriptsize Car neutral ($1500\,\mu\mathrm{s}$)}\\
+  {\scriptsize Props stopped}
+};
+
+\node[state, minimum width=2.75cm, above=1.65cm of FLY] (DRIVE) {%
+  \textbf{DRIVE}\\[1pt]
+  {\scriptsize Car active (CH9, CH10)}\\
+  {\scriptsize Arming blocked}
+};
+
+\node[state, minimum width=2.00cm, right=3.40cm of FLY] (ARMED) {%
+  \textbf{ARMED}\\[1pt]
+  {\scriptsize Motors idle}\\
+  {\scriptsize (on ground)}
+};
+
+% EASY row aligned vertically with DRIVE, clear corridor for SA/SE label
+\node[state, minimum width=1.95cm] (TKO) at ($(ARMED.center)+(2.95, 2.85)$) {%
+  \textbf{TAKEOFF}\\[1pt]
+  {\scriptsize Climb to $1.2\,\mathrm{m}$}\\
+  {\scriptsize (button launch)}
+};
+
+\node[state, minimum width=2.45cm, right=1.50cm of TKO] (HOVER) {%
+  \textbf{HOVER / FLY}\\[1pt]
+  {\scriptsize MicoVIO hold;}\\
+  {\scriptsize thr.\ $>$ centre takes over}
+};
+
+\node[state, minimum width=1.95cm, right=2.00cm of HOVER] (LAND) {%
+  \textbf{LAND}\\[1pt]
+  {\scriptsize CH6 = LAND}\\
+  {\scriptsize Descend \& stop}
+};
+
+% ACRO aligned horizontally with ARMED and vertically below HOVER
+\node[state, minimum width=2.75cm] (ACRO) at (HOVER.center |- ARMED.center) {%
+  \textbf{ACRO}\\[1pt]
+  {\scriptsize Manual flight (\textbf{SA} off)}\\
+  {\scriptsize (\textit{STABILIZE} first flights)}
+};
+
+% ============================================================
+% Interlock: Arming blocked in DRIVE (self-loop on top of DRIVE)
+% ============================================================
+\draw[darr] ($(DRIVE.north)+(-0.62, 0)$) -- ++(0, 0.48) -- ++(1.24, 0) -- ($(DRIVE.north)+(0.62, 0)$);
+\draw[line width=0.75pt, black] ($(DRIVE.north)+(-0.08, 0.40)$) -- ($(DRIVE.north)+(0.08, 0.56)$);
+\draw[line width=0.75pt, black] ($(DRIVE.north)+(0.08, 0.40)$) -- ($(DRIVE.north)+(-0.08, 0.56)$);
+\node[lbl, anchor=south] at ($(DRIVE.north)+(0, 0.54)$) {\textbf{SC} toward (blocked)};
+
+% ============================================================
+% Transitions: DRIVE <-> FLY (disarmed)
+% ============================================================
+\draw[arr] ($(DRIVE.south)+(-0.38, 0)$) -- ($(FLY.north)+(-0.38, 0)$)
+  node[midway, left=3pt, lbl, align=right] (sdFlyLbl) {\textbf{SD} $\to$ FLY};
+
+\draw[arr] ($(FLY.north)+(0.38, 0)$) -- ($(DRIVE.south)+(0.38, 0)$)
+  node[midway, right=3pt, lbl, align=left] (sdDrvLbl) {\textbf{SD} $\to$ DRIVE\\[-1pt](disarmed only)};
+
+% ============================================================
+% Sub-region box: EASY (Loiter / MicoVIO)
+% ============================================================
+\coordinate (easyL) at ($(TKO.west)+(-0.32, 0)$);
+\coordinate (easyR) at ($(LAND.east)+(0.32, 0)$);
+\coordinate (easyT) at ($(TKO.north)+(0, 0.68)$);
+\coordinate (easyB) at ($(TKO.south)+(0, -0.58)$);
+\draw[subgroup] (easyL |- easyB) rectangle (easyR |- easyT);
+\node[anchor=north west, font=\scriptsize\bfseries, text=black!80, inner sep=0pt]
+  at ($(easyL |- easyT)+(0.16, -0.14)$)
+  {EASY --- Loiter / MicoVIO position hold (\textbf{SA} on)};
+
+% ============================================================
+% Outer dashed group regions (aligned top-to-top and bottom-to-bottom)
+% ============================================================
+\coordinate (grpTop) at (0, 4.92);
+\coordinate (grpBot) at (0, -0.92);
+
+\path let \p1=(DRIVE.west), \p2=(sdFlyLbl.west), \p3=(sdDrvLbl.east), \p4=(DRIVE.east) in
+  coordinate (disL) at ({min(\x1,\x2)-8pt}, 0)
+  coordinate (disR) at ({max(\x3,\x4)+8pt}, 0);
+
+\draw[groupbox] (disL |- grpBot) rectangle (disR |- grpTop);
+\node[gtitle] at ($(disL |- grpTop)+(0.16, -0.15)$) {Disarmed};
+
+\coordinate (armL) at ($(ARMED.west)+(-0.32, 0)$);
+\coordinate (armR) at ($(easyR)+(0.32, 0)$);
+\draw[groupbox] (armL |- grpBot) rectangle (armR |- grpTop);
+\node[gtitle] (armTitle) at ($(armL |- grpTop)+(0.16, -0.15)$) {Armed / In Flight};
+\node[anchor=north west, font=\scriptsize, text=black!75, inner sep=0pt]
+  at ($(armTitle.north east)+(0.30, 0)$)
+  {--- car neutral ($1500\,\mu\mathrm{s}$);\; \textbf{SD} $\to$ DRIVE ignored};
+
+% ============================================================
+% Transitions: FLY (disarmed) <-> ARMED (labels centered cleanly in corridor)
+% ============================================================
+\coordinate (corrX) at ($(disR)!0.5!(armL)$);
+
+\draw[arr] ($(FLY.east)+(0, 0.22)$) -- ($(ARMED.west)+(0, 0.22)$);
+\node[lbl, anchor=south] at ($(corrX |- FLY.east)+(0, 0.26)$) {\textbf{SC} toward\\[-1pt](CH5)};
+
+\draw[arr] ($(ARMED.west)+(0, -0.22)$) -- ($(FLY.east)+(0, -0.22)$);
+\node[lbl, anchor=north] at ($(corrX |- FLY.east)+(0, -0.26)$) {\textbf{SC} off\\[-1pt](ground)};
+
+% ============================================================
+% Transitions inside Armed
+% ============================================================
+% ARMED -> TAKEOFF (2-line label completely clear of EASY dotted border)
+\draw[arr] (ARMED.north) |- (TKO.west);
+\node[lbl, anchor=south] at ($(ARMED.north |- TKO.west)!0.5!(easyL |- TKO.west)+(0, 0.08)$)
+  {\textbf{SA} on,\\[-1pt]hold \textbf{SE} $1\,\mathrm{s}$};
+
+% ARMED <-> ACRO
+\draw[arr] ($(ARMED.east)+(0, 0.20)$) -- ($(ACRO.west)+(0, 0.20)$)
+  node[midway, above=2pt, lbl] {\textbf{SA} off, manual takeoff};
+
+\draw[arr] ($(ACRO.west)+(0, -0.20)$) -- ($(ARMED.east)+(0, -0.20)$)
+  node[midway, below=2pt, lbl] {manual landing, idle};
+
+% TAKEOFF -> HOVER / FLY
+\draw[arr] (TKO.east) -- (HOVER.west)
+  node[midway, above=2pt, lbl] {at $1.2\,\mathrm{m}$}
+  node[midway, below=2pt, lbl, text=black!70] {(or cancel)};
+
+% HOVER / FLY <-> LAND
+\draw[arr] ($(HOVER.east)+(0, 0.22)$) -- ($(LAND.west)+(0, 0.22)$)
+  node[midway, above=2pt, lbl] {press \textbf{SE}};
+
+\draw[arr] ($(LAND.west)+(0, -0.22)$) -- ($(HOVER.east)+(0, -0.22)$)
+  node[midway, below=2pt, lbl] {\textbf{SE} / thr.\ up\\[-1pt](cancel)};
+
+% HOVER / FLY <-> ACRO (labels placed in clear corridor between EASY bottom and ACRO top)
+\coordinate (midVertY) at ($(ACRO.north)!0.5!(easyB)$);
+\draw[arr] ($(ACRO.north)+(-0.36, 0)$) -- ($(HOVER.south)+(-0.36, 0)$);
+\node[lbl, anchor=east] at ($(ACRO.north |- midVertY)+(-0.46, 0)$) {\textbf{SA} on};
+
+\draw[arr] ($(HOVER.south)+(0.36, 0)$) -- ($(ACRO.north)+(0.36, 0)$);
+\node[lbl, anchor=west] at ($(ACRO.north |- midVertY)+(0.46, 0)$) {\textbf{SA} off};
+
+% ============================================================
+% External Failsafe event: Radio lost -> LAND (flush right with Armed border)
+% ============================================================
+\node[lbl, anchor=south east] (fsLbl) at ($(armR |- grpTop)+(0, 0.24)$)
+  {Radio lost (\texttt{FS\_THR\_ENABLE\,=\,3})};
+\draw[darr] (LAND.north |- fsLbl.south) -- (LAND.north);
+
+% ============================================================
+% Return path: LAND -> FLY (disarmed) along clean bottom rail
+% ============================================================
+\coordinate (retY) at (0, -1.44);
+\draw[arr] (LAND.south) -- (LAND.south |- retY) -- (FLY.south |- retY) -- (FLY.south);
+\node[lbl, fill=white, inner xsep=5pt] at ($(FLY.south |- retY)!0.5!(LAND.south |- retY)$)
+  {Touchdown + \textbf{SC} off (disarm)};
+
+% ============================================================
+% Compact footer rule + notes (aligned exactly to disL..armR)
+% ============================================================
+\coordinate (footY) at (0, -1.90);
+\draw[line width=0.45pt, black!65] (disL |- footY) -- (armR |- footY);
+\node[anchor=north west, align=left, inner sep=0pt, font=\scriptsize, text=black!85]
+  at ($(disL |- footY)+(0, -0.14)$) {%
+  \textbf{Interlocks:} \texttt{ARMING\_RUDDER\,=\,0} (sticks never arm); \textbf{SD} latches DRIVE only while disarmed and does nothing in flight.\\[1pt]
+  \textbf{Auxiliary \& failsafe:} \textbf{SB} (CH7) = AutoTune during setup, then \textbf{SB} down = AUTO mission (outdoors, GPS lock). Radio lost in DRIVE: car neutral ($1500\,\mu\mathrm{s}$).
+};
+
+\end{tikzpicture}
+\end{document}

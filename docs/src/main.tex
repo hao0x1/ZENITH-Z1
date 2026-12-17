@@ -1,0 +1,834 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{zenith}
+\hypersetup{pdftitle={ZENITH Z1: design notes and build log},pdfauthor={Zhihao Wu},pdfsubject={A drone that carries its own car},pdfkeywords={FPV, ArduPilot, visual odometry, 3D printing, RC car}}
+\usepackage{amsmath}
+\usepackage{placeins}
+\usepackage{needspace}
+\usepackage{rotating}
+
+% Silence harmless italic-small-caps substitution in captions (T1/lmr uses scsl)
+\AtBeginDocument{\DeclareFontShape{T1}{lmr}{m}{scit}{<->ssub*lmr/m/scsl}{}}
+
+% Crisp mid-height strikethrough using TikZ (already loaded via zenith.sty)
+\newcommand{\strike}[1]{%
+  \tikz[baseline=(X.base)]{%
+    \node[inner sep=0pt,outer sep=0pt] (X) {#1};%
+    \draw[line width=0.45pt] (X.west) -- (X.east);%
+  }%
+}
+
+% Header height for 11pt fancyhdr (avoids headheight warning)
+\setlength{\headheight}{14pt}
+
+% Sensible float placement and widow/orphan control
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.82}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+
+% Compact table captions above tables, figure captions below figures
+\captionsetup[table]{skip=4pt}
+\captionsetup[figure]{skip=6pt}
+
+% Hairline border helper for light-background tool screenshots
+\newcommand{\screenframe}[1]{%
+  \begingroup
+  \setlength{\fboxsep}{0pt}%
+  \setlength{\fboxrule}{0.35pt}%
+  \fbox{#1}%
+  \endgroup
+}
+
+% Compact table of contents (sections only, tight vertical rhythm)
+\setcounter{tocdepth}{1}
+
+\begin{document}
+\thispagestyle{plain}
+
+% =========================================================================
+% Title block (page 1, not a separate cover page)
+% =========================================================================
+\noindent
+{\LARGE\bfseries ZENITH Z1}\\[3pt]
+{\large A drone that carries its own car --- design notes and build log}\\[6pt]
+{\small Zhihao Wu \hfill December 2026}\\[-4pt]
+\noindent\rule{\linewidth}{0.5pt}
+\vspace{4pt}
+
+% Hero render on page 1
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.47\textwidth]{../figures/renders/01_hero_iso.png}
+  \caption{ZENITH Z1 in flying-car configuration: SpeedyBee Mario 5 DC locked onto the printed car kit over the WLtoys 144016 chassis, with the MicoVIO sensor pod in the tail dock.}
+  \label{fig:hero}
+\end{figure}
+
+\vspace{-6pt}
+
+% Specifications table on page 1
+\begin{table}[H]
+  \centering
+  \caption{ZENITH Z1 system specifications.}
+  \label{tab:specs}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.10}
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Subsystem & Specification \\
+    \midrule
+    Airframe & SpeedyBee Mario 5 DC (5-inch) \\
+    Flight stack & SpeedyBee F405 V4 (STM32F405, ICM42688P gyro, DPS310 baro) + 60\,A 4-in-1 ESC (DShot600) \\
+    Motors and props & BZ-2207 1960\,KV; T-Motor T5146 5.1-inch props (unmeasured on a thrust stand) \\
+    Video and OSD & DJI O4 Lite, MSP DisplayPort HD (50$\times$18 layout, DJI N3 goggles) \\
+    Positioning & MicoAir MicoVIO (camera + IMU + ToF, fw 1.0.13) + u-blox M10 GPS \\
+    Flight firmware & Custom ArduPilot Copter 4.7.2 (\param{VISUALODOM}, \param{EKF3\_EXTNAV}, \param{RANGEFINDER\_MAVLINK}) \\
+    Radio link & RadioMaster Pocket (ELRS 2.4\,GHz, 333\,Hz Full, 12ch Mixed, telemetry off) \\
+    Donor car & WLtoys 144016 (1/14 4WD buggy, 183\,mm wheelbase, 73$\times$30\,mm tyres, 390 motor) \\
+    Car electronics & Hobbywing QuicRun WP-1625 brushed ESC (6\,V / 1\,A BEC), JX PDI-1181MG servo, RadioMaster ER3C-i \\
+    Car-kit mass & 119.45\,cm$^3$ PETG-CF (155.3\,g solid; 136.7\,g est.\ printed at 4 walls / 35\% gyroid) + $\sim$21\,g hardware \\
+    Flight pack & 6S1P 5000\,mAh 21700 Li-ion (Auline S70 Ultra, 70\,A cont., 428\,g) for flying car; 6S LiPo for bare acro \\
+    Hover time (est.) & $\sim$8--9\,min as a flying car on the 6S 5000\,mAh Li-ion pack (not flight-tested yet) \\
+    Car pack & Stock 2S LiPo (T-plug adapted to XT30) \\
+    Logging & 8\,GB microSD (FAT32) on FC + DJI goggles DVR with live OSD \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =========================================================================
+% Section 1: Overview
+% =========================================================================
+\section{Overview}
+
+ZENITH Z1 is a 5-inch FPV quadcopter (SpeedyBee Mario 5 DC) that slides onto a 3D-printed kit bolted to a stock WLtoys 144016 1/14 4WD buggy. Two side screws lock the drone onto the deck so it drives like an ordinary RC car, takes off carrying the buggy, lands, and drives away. Pull those two screws, slide the drone off the back, move the downward positioning sensor from the car's tail dock into a belly dock, and it flies alone with GPS-free position hold.
+
+One RadioMaster Pocket drives both the drone and the car over ExpressLRS. The flight controller is a SpeedyBee F405 V4 running a custom ArduPilot Copter 4.7.2 build with visual-inertial odometry (MicoAir MicoVIO) compiled back into the 1\,MB STM32F405 flash. As of 17 December 2026, the MicoVIO is updated and bench-tested, the drone-side parts are printed, the initial car-kit test prints are running, and soldering is in progress; first flights are next.
+
+One bench habit before anything else: take the propellers off whenever a battery goes into the drone on the table, check that switching the radio off kills the idling motors before the first flight, and fly visual-odometry hovers over a textured surface in decent light ($> 1$\,lux), not shiny tiles or glass.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[b]{0.55\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{../figures/renders/03_side.png}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.42\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,trim=0 260 0 0,clip]{../figures/renders/09_drone_only_iso.png}
+  \end{minipage}
+  \caption{Left: side view showing deck height, shock clearance, and the rear sensor pod. Right: drone-only mode with \zpart{Z1-202 Belly Dock} and \zpart{Z1-203 Landing Pad}.}
+  \label{fig:side-and-drone}
+\end{figure}
+
+\vspace{2pt}
+\begingroup
+  \renewcommand{\contentsname}{Contents}
+  \titlespacing*{\section}{0pt}{6pt}{4pt}
+  \small
+  \setlength{\parskip}{1pt}
+  \noindent\rule{\linewidth}{0.3pt}
+  \tableofcontents
+  \vspace{2pt}
+  \noindent\rule{\linewidth}{0.3pt}
+\endgroup
+
+% =========================================================================
+% Section 2: Design
+% =========================================================================
+\section{Design}
+
+\subsection{Requirements and throwing out the metal plan}
+
+My early concept was a CNC-machined 6061-T6 aluminium frame with custom steel driveshaft stubs, a brushless crawler gearbox on a stripped buggy, and an ESP32-S3 board bridging radio commands. Looking at the part count and machining list, it was going to take forever to finish and would be miserable to repair after a bad landing.
+
+I scrapped the metal plan and set four rules for the redesign. First, the structure had to be print-only: no CNC parts, no custom metal brackets, no supports on any sliding face, every car-kit piece under 250$\times$210\,mm on the bed, and under 150\,g printed.
+
+Second, it had to survive hard landings on a stock car: an 8\,$g$ vertical hit (80\,N for a 1\,kg drone) combined with 3\,$g$ sideways and fore-aft loads (30\,N each), plus 10\,$g$ crash checks, without drilling the chassis or snapping the plastic shock towers. Third, quick conversion: two screws to pull the drone off, one screw to move the sensor pod, and zero screws to swap the car's 2S pack. Fourth, hold the MicoVIO rigid with a clear 120$^\circ$ diagonal view cone and at least 10\,mm of ground clearance so it can initialise on the ground.
+
+\subsection{First version on a WLtoys A959}
+
+The first print-only version (November 2026) targeted a WLtoys A959. A single printed dovetail deck bolted straight onto the four vertical holes on top of the A959 shock towers (22.8$\times$155.5\,mm spacing), and a swept rear fin carried the MicoVIO pod behind the rear bumper. Underneath the Mario 5, \zpart{Z1-201 Drone Rail} bolted through the four main frame screws and slid into the deck from behind.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth,trim=0 0 0 180,clip]{../figures/history/1_first-version_WLtoys-A959_2026-11/images/01-hero-front-left.png}
+  \caption{First print-only design on a WLtoys A959 (November 2026), bolted to four vertical holes on top of the shock towers.}
+  \label{fig:a959-v1}
+\end{figure}
+
+\subsection{Drone-only landing gear}
+
+Taking the drone off the car leaves the MicoVIO hanging underneath with nowhere to land. It took three tries to get something I actually liked.
+
+Try one was twin helicopter-style skids. They looked ridiculous on a 5-inch quad and tipped easily, only holding about 26--30$^\circ$ of lean before rolling over. Try two was four swept camera-drone legs growing out of the belly dock. Still unstable, and angled FDM legs snap right across the layer lines on a hard touchdown. I also mocked up taller TPU pads under the motor arms, which still left the sensor pod unprotected in the middle.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[b]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,trim=0 0 0 210,clip]{../figures/history/1_first-version_WLtoys-A959_2026-11/images/rejected-legs_07-drone-only-belly-dock.png}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,trim=0 0 0 210,clip]{../figures/history/1_first-version_WLtoys-A959_2026-11/images/07-drone-only-belly-pad.png}
+  \end{minipage}
+  \caption{Left: rejected four-leg belly dock. Right: final \zpart{Z1-202 Belly Dock} and \zpart{Z1-203 Landing Pad}.}
+  \label{fig:landing-gear}
+\end{figure}
+
+The final version splits into \zpart{Z1-202 Belly Dock} (which slides onto \zpart{Z1-201 Drone Rail} with the same two lock screws as the car deck) and a flat 132.7$\times$126.0\,mm diamond \zpart{Z1-203 Landing Pad} with a downturned rim and a central window for the camera and ToF lenses. It stays outside all four 5-inch prop circles (65.4\,mm from the nearest motor axis vs.\ 65\,mm prop radius), sits the pod 10\,mm off the ground (lens face at 13\,mm, clearing the MicoVIO's 10\,mm startup floor), and clears a 60$^\circ$ half-angle cone from each lens.
+
+With a 6S 1300 pack on top, the pad leans 38$^\circ$ toward a corner and 45--46$^\circ$ straight forward or sideways before tipping. Three M3$\times$12 screws bolt it under the dock, so cracking it in a rough landing only costs a quick 21\,g reprint.
+
+\subsection{Switching to the WLtoys 144016}
+
+Right after the A959 CAD was done, the seller refunded the A959 order. I switched to a WLtoys 144016 I already had in hand. The A959 deck was never going to fit: the 144016 has a 183\,mm wheelbase, curved plastic shock towers with zero holes on top, and a tower-to-tower span near 190\,mm. My calipers maxed out at 155\,mm before reaching across.
+
+To get a fast start, I shot two photos of the 144016 next to a steel ruler, ran a two-view stereo solve (236 residuals, 0.34\,px RMS), and built a quick deck that bolted onto the four holes of the stock rear wing-stay pads (\param{1258}) with a single cantilevered front leg screwed into two spare holes on the front shock tower.
+
+Once I looked at the real car next to the print, I threw it out. The stock wing stays are thin plastic stalks that snap in ordinary RC rollovers; landing a 1\,kg quad hard on them would tear the rear clean off. On top of that, narrow-baseline stereo had misread the front tower face by 12.4\,mm because it triangulated the lower front diff dome instead of the tower web, and led me to guess a 14$^\circ$ tower lean that wasn't there.
+
+\subsection{Rebuilding the 144016 from real part files}
+
+There is no public CAD of the 144016 chassis tub, centre X-plate, or rear shock tower, so I traced the spare-part numbers instead. The 144016 is a parts-bin mix of the WLtoys 144001 and 124008: it uses the 144001 gearbox housing (\param{1254}) at both ends and the 124008 shock towers (\param{2711} front, \param{2710} rear). I imported ETechLabs' caliper-fitted Fusion 360 model of gearbox \param{1254} and Alexandre M.'s replica STL of front tower \param{2711} (48.0$\times$35.4$\times$12.5\,mm, matching aftermarket CNC measurements of 48.24$\times$34.30$\times$12.14\,mm), built rear tower \param{2710} to its 58.36$\times$39.20$\times$12.65\,mm envelope on the shared \param{1254} four-hole flange, and checked every stock screw against the WLtoys 144010 exploded view.
+
+\begin{figure}[htbp]
+  \centering
+  \screenframe{\includegraphics[width=\dimexpr\textwidth-0.7pt\relax]{../figures/screens/fusion360_assembly.jpg}}
+  \caption{Fusion 360 assembly of the Mario 5 scan on the reconstructed WLtoys 144016 model.}
+  \label{fig:fusion-assembly}
+\end{figure}
+
+Importing the real gearbox killed two guesses from the photos right away. First, the shock-tower face on \param{1254} leans inward at an exact 5.0$^\circ$ (front tilted 5.0$^\circ$ back, rear 5.0$^\circ$ forward), not 14$^\circ$. Second, the strongest hard points on the buggy sit right over the axles: the four horizontal bulkhead screws per gearbox plus two metal-threaded steering-column posts under the front centre X-plate, 42.0\,mm apart.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.56\textwidth]{../figures/renders/08_car_stock.png}
+  \caption{Stock WLtoys 144016 reference chassis built from gearbox \param{1254}, front tower \param{2711}, and photo-verified envelopes.}
+  \label{fig:car-stock}
+\end{figure}
+
+\subsection{Final car kit}
+
+The final kit splits into a twin-girder \zpart{Z1-101 Deck} (7.0\,mm floor, 14.8\,mm overall depth) carried by three flat-printed brackets plus a separate tail dock. Splitting the brackets lets every part print flat on the bed with zero supports, lining up the primary bending loads along the PETG-CF XY layers (20\,MPa allowable) instead of pulling Z layers apart (8\,MPa).
+
+At the front and rear bulkheads, \zpart{Z1-103 Nose Mount} and \zpart{Z1-104 Rear Arch} bolt across all four tower-to-gearbox screw holes using longer M2.6 pan-head self-tappers (stock wing stay \param{1258} removed, no drilling). Both brackets have $\pm 0.8$\,mm vertical slots on the lower pair to absorb the 1.06\,mm pitch discrepancy between the \param{1254} CAD (11.56\,mm) and the \param{2711} STL (10.50\,mm). Just behind the front tower, \zpart{Z1-102 Front Bridge} bolts onto two off-the-shelf 10\,mm female-female brass hex standoffs threaded directly onto the existing steering step-screw studs sticking through the X-plate, leaving the steering bellcrank untouched underneath. That 42\,mm wide metal-post base takes roll and lateral impact loads so the plastic shock towers don't have to.
+
+Because plastic RC buggies vary slightly in tower-to-tower span (modelled at 189.8\,mm web-to-web), \zpart{Z1-105 Span Shim} goes behind the rear tower in 0.5, 1.0, 1.5, and 2.0\,mm thicknesses (1.0\,mm nominal, absorbing $\pm 1.0$\,mm). \zpart{Z1-101 Deck} has $\pm 3.0$\,mm fore-aft slots over all three brackets, and \zpart{Z1-107 Deck Shim} levels them (in v1.0 the nose and rear holes were round; Section~\ref{sec:first-fit} explains why that changed).
+
+Behind the rear arch, the upper bulkhead bolts sit at roughly the same height as the sensor dock, so \zpart{Z1-106 Tail Dock} runs straight back as a stiff three-web horizontal bridge instead of hanging from a tall fin. Between \zpart{Z1-102} and \zpart{Z1-104} sits an open 127\,mm side bay so the car's 2S LiPo slides straight out to the left without undoing a single screw.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[b]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,trim=0 0 0 140,clip]{../figures/history/3_final-car-kit_WLtoys-144016_2026-12-16/images/closeup_front_bridge_brass_standoffs.png}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.485\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,trim=0 0 0 220,clip]{../figures/history/3_final-car-kit_WLtoys-144016_2026-12-16/images/closeup_nut_pocket_rear_arch.png}
+  \end{minipage}
+  \caption{Left: \zpart{Z1-102 Front Bridge} on 10\,mm brass female-female standoffs over the X-plate steering posts. Right: side-loading captive M3 hex-nut pockets in \zpart{Z1-104 Rear Arch}, including the 38$^\circ$ self-supporting V-roof on the top-rear slot.}
+  \label{fig:kit-closeups}
+\end{figure}
+
+Earlier I had drawn brass heat-set inserts for all nine internal M3 deck and tail joints. Before printing, I tore all nine insert bores out and replaced them with side-loading pockets for plain ISO~4032 / DIN~934 M3 hex nuts (5.70\,mm across flats by 2.70\,mm tall, ending in a 120$^\circ$ blind V-notch that centres the nut and stops it spinning). Plain M3 nuts are in every local hardware shop and need no soldering iron. All nine pockets print with zero supports: the front-facing slots print open-top, the side slots bridge 5.70\,mm flat, and the top-rear slot on \zpart{Z1-104 Rear Arch} has a 38$^\circ$ self-supporting V-roof so overhang area above 45.5$^\circ$ is 0.0\,mm$^2$.
+
+\subsection{Tightening the rail fit and dropping the TPU liner}
+
+On the first dovetail test print I left 0.35\,mm clearance per side because PETG can run slightly wide. In hand it sucked: the rail slid way too freely and rattled before the lock screws went in. I tightened the dovetail flank gap to 0.15\,mm per side (half-widths 21.0\,mm bottom, 18.0\,mm top, 6.0\,mm tall, 96\,mm long) and exported three short \zpart{Z1-401 Rail Fit Gauge} slices marked with 1, 2, or 3 notches (0.10, 0.15, and 0.20\,mm per side) to check printer tolerance in 20 minutes before committing to a full deck.
+
+Around the same time I dropped the soft TPU liner I had originally sketched inside \zpart{Z1-301 Sensor Pod}. The MicoVIO now sits directly inside the rigid PETG-CF pod with 0.25\,mm per side clearance. Any rubbery micro-wobble between the camera/IMU and the airframe shows up as false velocity in the EKF, and self-tapping screws don't hold well in TPU anyway.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\textwidth]{../figures/plots/rail_fit_dovetail.pdf}
+  \caption{True-scale $Y = 0$ STL cross-section of \zpart{Z1-201 Drone Rail} seated in \zpart{Z1-101 Deck} (top), magnified right dovetail flank comparing the 0.35\,mm first print against the three \zpart{Z1-401} test gauges (bottom left), and per-side horizontal and normal clearances (bottom right).}
+  \label{fig:rail-fit}
+\end{figure}
+
+\subsection{Clearance, view cone, and structural checks}
+
+Exact BRep interference checks in Fusion 360 return 0.000\,mm$^3$ across every printed part, fastener, the 144016 reference model, and the 86k-vertex Mario 5 scan both seated and swept 160\,mm straight out the back.
+
+With the drone at its lowest clean height (Mario 5 bottom plate 105.1\,mm above ground, drone CG within 2.5\,mm of mid-wheelbase vs.\ a $\pm 15$\,mm target), the arm skids clear the front tyres compressed $+15$\,mm into full bump by 11.13\,mm straight ahead and 8.69\,mm at $\pm 28^\circ$ steering lock (target $\ge 8.0$\,mm). The propellers sit over 48\,mm above the full-bump tyres.
+
+Suspension sweeps pass across bump and droop. Front camber links clear \zpart{Z1-103 Nose Mount} by 1.78\,mm static, 1.64\,mm at full bump ($-16^\circ$), and 1.81\,mm at droop ($+5^\circ$), while front shock springs stay 5.70--9.63\,mm clear. Rear camber links stay $\ge 1.98$\,mm clear and rear shock springs clear \zpart{Z1-104}, \zpart{Z1-105}, and \zpart{Z1-106} by 2.79 / 4.35 / 2.84\,mm static and $\ge 1.37$\,mm at full droop across all shim sizes (0, 1, and 2\,mm). Under the deck, \zpart{Z1-101} clears the ESC heatsink by 25.00\,mm, \zpart{Z1-102} clears the steering bellcrank by 16.53\,mm and front body post by 6.72\,mm, and the lower heels clear the \param{1254} diff domes by 0.25\,mm even at maximum $-0.8$\,mm downward slot shift.
+
+Out back, \zpart{Z1-106 Tail Dock} puts \zpart{Z1-301 Sensor Pod} 8.40\,mm behind the rear tyres with the lens face 36.5\,mm off the ground. Both the nominal 120$^\circ$ FOV cone and an expanded 130$^\circ$ margin cone are 100\% unobstructed.
+
+To verify strength without hand-waving cross-sections, a Python script slices the actual exported binary STLs (nut pockets included) via Green's theorem to pull exact areas and section moduli, then runs a 2D sagittal frame solver plus 3D roll equilibrium ($\Sigma M_y = 0$). Conservative FDM PETG-CF allowables are 20\,MPa along XY layers and 8\,MPa across Z layers (halved to 10 / 4\,MPa for 5\,$g$ fatigue), targeting a safety factor of at least 2.0 (Table~\ref{tab:structural} and Figure~\ref{fig:structural-loads}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Car-kit static and 5\,$g$ fatigue structural checks computed from STL-sliced cross-sections (PETG-CF allowables).}
+  \label{tab:structural}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.1cm} c >{\raggedright\arraybackslash}p{1.95cm} >{\raggedright\arraybackslash}p{1.95cm} >{\raggedright\arraybackslash}p{2.05cm} >{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Load case & Allow.\ (XY/Z) & Deck max (SF) & Nose Mount neck (SF) & Rear Arch spine (SF) & Front Bridge foot (SF) & Worst fastener / nut \\
+    \midrule
+    8\,$g$ vertical landing (80\,N) & 20/8\,MPa & 4.48\,MPa (4.46) & 0.60\,MPa (13.32) & 3.27\,MPa (6.11) & 1.39\,MPa (14.37) & 10.1\,N M2.6 / 31.2\,N nut \\
+    Hard landing fwd (80Z+30Y+30X\,N) & 20/8\,MPa & 4.43\,MPa (4.51) & 1.20\,MPa (6.65) & 3.31\,MPa (6.04) & 2.43\,MPa (8.23) & 27.5\,N M2.6 / 34.0\,N nut \\
+    Hard landing rear (80Z+30Y+30X\,N) & 20/8\,MPa & 4.53\,MPa (4.41) & 1.40\,MPa (5.72) & 5.43\,MPa (3.68) & 2.47\,MPa (8.08) & 17.9\,N M2.6 / 28.4\,N nut \\
+    Rollover (40Z+40X\,N at roof) & 20/8\,MPa & 2.24\,MPa (8.93) & 0.76\,MPa (10.59) & 2.05\,MPa (9.77) & 1.62\,MPa (12.34) & 5.4\,N stud / 15.6\,N nut \\
+    5\,$g$ fatigue worst (50Z+15Y+15X\,N) & 10/4\,MPa & 2.83\,MPa (3.54) & 0.77\,MPa (5.16) & 3.12\,MPa (3.20) & 1.41\,MPa (7.09) & 15.0\,N M2.6 / 20.9\,N nut \\
+    Tail dock 20\,N bump / 15\,$g$ bounce & 20/10\,MPa & --- & --- & Tail bridge 5.28 (3.79) & 15\,$g$ ear 1.24 (8.09) & 151.6\,N nut (punch SF 1.97 / 10.30) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/plots/car_kit_structural_loads.pdf}
+  \caption{Layer-aligned PETG-CF stress utilization across six static and 5\,$g$ fatigue load cases (left) and modeled crash load to first failure under frontal, rear, and side impacts (right), solved from STL-sliced cross-sections of the final car kit.}
+  \label{fig:structural-loads}
+\end{figure}
+
+Under the 80\,N vertical landing load, deck deflection at the drone rail is 0.272\,mm (target $< 1.0$\,mm).
+
+In the 10\,$g$ crash checks (100\,N frontal, rear, or lateral $+ 10$\,N vertical), every printed part and car fastener survives 10\,$g$ with at least 1.7$\times$ margin. In frontal or rear impacts, the four M2.6 screws strip in the \param{1254} gearbox plastic first at around 17.0--17.2\,$g$ (58.0--58.9\,N per screw at 10\,$g$, or 12.7--12.9\,$g$ at a conservative 75\,N pull-out), ahead of \zpart{Z1-103 Nose Mount} neck ($\sim$30.8\,$g$, 2.60\,MPa at 10\,$g$) and \zpart{Z1-104 Rear Arch} spine ($\sim$34.5--40.6\,$g$, 4.92--5.79\,MPa at 10\,$g$). Peak deck nut tension is 48.7\,N (3.0\,MPa bearing on the 2.60\,mm roof, $\ge 3.4\times$ punch-out margin).
+
+In a 10\,$g$ side hit ($\Sigma M_y = 7{,}497\,\mathrm{N{\cdot}mm}$), the 5.0\,mm foot stub on \zpart{Z1-102 Front Bridge} yields first at 29.7\,$g$ (6.73\,MPa at 10\,$g$, SF 2.97), right before pulling through the car's plastic tub floor ($\sim$31.5\,$g$), while the 10\,mm brass standoff sits at 17.8\,MPa (SF 14).
+
+Before committing to lifting a 1/14 buggy with a 5-inch quad, I checked the published retailer test chart for my BZ-2207 1960\,KV motor family (tested with Gemfan 51499-3 props rather than my installed T5146 props). The 60\% throttle row lists 1,060\,gf at 24.09\,V and 17.02\,A per motor (1,750\,gf peak at 23.83\,V / 50.08\,A). Scaling thrust and current with $V^2$ and assuming 80\% installed retention gives about 644\,gf per rotor at 21.0\,V ($\sim$52\,A across four motors before auxiliaries).
+
+One catch showed up when checking that chart against ideal actuator-disk theory ($P_{\text{ideal}} = T^{3/2} / \sqrt{2\rho A}$): the 20\% row claims 450\,gf for 49.86\,W electrical input, while an ideal free-air 5.1-inch disk needs 51.59\,W before any motor or ESC losses. That rules out using the low-throttle rows to predict hover efficiency. My 8--9 minute hover estimate on the 6S 5000\,mAh Li-ion pack (Auline S70 Ultra, 70\,A continuous, 428\,g) is a rough weight estimate until real hover current and total 144016 mass come off the first flight logs. Figures~\ref{fig:kit-mass} and~\ref{fig:propulsion-twr} summarise the printed mass breakdown and the modeled thrust-to-weight sensitivity.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/plots/printed_kit_mass.pdf}
+  \caption{Printed kit mass breakdown computed from closed STL mesh volumes in PETG-CF (1.30\,g/cm$^3$, 100\% solid and 88\% print fill) and PLA (1.24\,g/cm$^3$ solid), alongside assembly totals against the 150\,g car-kit budget.}
+  \label{fig:kit-mass}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/plots/propulsion_twr_sensitivity.pdf}
+  \caption{Modeled installed thrust-to-weight ratio (0.80 retention, $V^2$ scaling from the published BZ-2207 1960\,KV / Gemfan GF51499-3 bench chart; model only, not measured) versus takeoff mass at 21.0\,V loaded (left) and versus loaded pack voltage on the 5000\,mAh 6S Li-ion pack (right).}
+  \label{fig:propulsion-twr}
+\end{figure}
+
+% =========================================================================
+% Section 3: Electronics
+% =========================================================================
+\FloatBarrier
+\section{Electronics}
+
+\subsection{Why ArduPilot instead of Betaflight}
+
+The Mario 5 arrived running Betaflight 2025.12.2 on its SpeedyBee F405 V4 (STM32F405, ICM42688P gyro, DPS310 barometer). Betaflight's position hold only fuses GPS and barometer, and the stock build didn't even compile in optical-flow or rangefinder support. More directly, the MicoAir MicoVIO speaks MAVLink external vision (\param{ODOMETRY} plus MAVLink rangefinder) and doesn't work with Betaflight.
+
+Standard ArduPilot builds for \param{speedybeef4v4} also strip out visual odometry to stay inside the 1\,MB STM32F405 flash. Instead of swapping in an H7 board right away, I compiled a custom ArduPilot Copter 4.7.2 image keeping all 112 stock features and adding \param{VISUALODOM}, \param{EKF3\_EXTNAV}, and \param{RANGEFINDER\_MAVLINK}. The compiled binary is 903,780 bytes out of 999,424 bytes available, leaving 95,644 bytes free, with all required EKF3 external-nav and MAVLink odometry symbols verified in the ELF.
+
+Two F405 limits come along for the ride: the onboard Bluetooth module on UART4 isn't usable under ArduPilot, and the F405 can't run ArduPilot Lua scripts. Putting the takeoff and land button logic inside EdgeTX on the radio works around the Lua limit without extra hardware.
+
+\subsection{The MTF-02P debugging detour}
+
+Before ordering the MicoVIO, I tried getting indoor hold working with a MicoAir MTF-02P optical-flow and ToF sensor already wired to UART3. Betaflight reported \param{optical\_flow\_status: NONE}, so I opened a read-only bridge (\param{serialpassthrough UART3 115200 rx reset}) and captured raw INAV/MSP packets across three runs (Figure~\ref{fig:mtf02p}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../figures/plots/mtf02p_uart_debug.pdf}
+  \caption{MTF-02P 45-second UART3 passthrough capture (115,200 baud, MSPv2) over a patterned mat: ToF range tracks hand height cleanly while optical-flow motion stays flat at zero with 3.1--6.3\% quality.}
+  \label{fig:mtf02p}
+\end{figure}
+
+In the 45-second continuous sweep over a brightly lit, leaf-patterned green mat (no glass), the flight controller received 2,146 range packets and 2,147 flow packets with zero CRC errors. The ToF rangefinder tracked hand height cleanly from 126 to 357\,mm. Every single optical-flow packet reported \param{raw\_motion\_x = 0} and \param{raw\_motion\_y = 0}, with raw quality stuck at 8--16 out of 255 (3--6\%, never once reaching the 30\% fusion gate).
+
+That one was on me: earlier I had brushed conformal coating onto the board and got some on the exposed flow lens. Scraping a coated tiny lens didn't make sense when a camera-plus-IMU VIO module was available anyway, so I pulled the MTF-02P off UART3 and switched to the MicoVIO.
+
+\subsection{Why MicoVIO goes on UART6}
+
+The MicoVIO talks at a fixed 921,600 baud (100\,Hz idle, 50--65\,Hz while tracking). In ArduPilot's \param{speedybeef4v4} board file (\param{hwdef.dat}), USART6 has DMA and USART3 does not. Running 921,600 baud without DMA risks dropped bytes under flight load, so I moved the u-blox M10 GPS off UART6 onto UART3 (57,600 baud GPS doesn't care about DMA) and put the MicoVIO on UART6 (Table~\ref{tab:uarts}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{SpeedyBee F405 V4 peripheral and UART assignments.}
+  \label{tab:uarts}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}l l l l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Device & FC pads & ArduPilot port & Baud / protocol & Note \\
+    \midrule
+    DJI O4 Lite & DJI 6-pin (UART1) & \param{SERIAL1} & 115,200 / DisplayPort (\param{42}) & Pin 1 is 9\,V (not 5\,V) \\
+    ELRS receiver & T2, R2, 5V, G & \param{SERIAL2} & CRSF (\param{23}) & Unchanged \\
+    u-blox M10 GPS & T3, R3, 5V, G & \param{SERIAL3} & 57,600 / GPS (\param{5}) & Moved from UART6; no DMA needed \\
+    MTF-02P flow & \strike{T3, R3} & removed & removed & Conformal-coated lens \\
+    MicoAir MicoVIO & T6, R6, 5V, G & \param{SERIAL6} & 921,600 / MAVLink2 (\param{2}) & Moved here for DMA; RX$\to$T6, TX$\to$R6 \\
+    60\,A 4-in-1 ESC & ESC 8-pin plug & Motors 1--4 & DShot600 & Unchanged \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+On the MicoVIO's GH1.25 4-pin socket, the plastic housing is printed \param{GVRT} (G $\to$ G, V $\to$ 5V, R $\to$ T6, T $\to$ R6). Check pins against the \param{GVRT} print rather than trusting wire colours. Total 5\,V draw across the MicoVIO ($\sim$200\,mA / 1\,W), ELRS receiver, and GPS stays well under 0.5\,A, comfortably inside the FC's 5\,V rail rating (3\,A in SpeedyBee's stack manual, 2\,A in ArduPilot's notes). Figures~\ref{fig:drone-wiring} and~\ref{fig:micovio-harness} show the full avionics schematic and cable harnesses.
+
+\begin{sidewaysfigure}
+  \centering
+  \includegraphics[width=\textwidth]{../figures/wiring/drone_wiring.pdf}
+  \caption{SpeedyBee F405 V4 pad assignments, UART swaps (MicoVIO on DMA-capable UART6, M10 GPS on UART3), removed MTF-02P note, and 6S ESC power path.}
+  \label{fig:drone-wiring}
+\end{sidewaysfigure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/wiring/micovio_harness.pdf}
+  \caption{MicoVIO GH1.25 4-pin (\param{GVRT} to UART6, RX/TX crossed, 30\,cm) and relocated u-blox M10 GPS (to UART3) cable harnesses.}
+  \label{fig:micovio-harness}
+\end{figure}
+
+\subsection{Car electronics, two receivers on one radio, and telemetry off}
+
+The stock WLtoys 144016 puts its ESC and proprietary receiver on one board with a 5-wire steering servo. I pulled that board out, kept the stock 390 motor, and fitted a Hobbywing QuicRun WP-1625 brushed ESC (LiPo jumper, forward/brake/reverse), a 3-wire JX PDI-1181MG servo in the stock seat, and a RadioMaster ER3C-i 3-channel ELRS PWM receiver (4.5--8.4\,V input, powered from the WP-1625's 6\,V / 1\,A linear BEC). To reuse the stock 2S car battery, I cut the T-plug off the removed board with $\sim$5\,cm of wire and soldered it to an XT30. If hard stationary steering ever browns out the WP-1625's 1\,A linear BEC, I'll add a separate 5--6\,V BEC.
+
+Both the drone's CRSF receiver and the car's ER3C-i bind to the RadioMaster Pocket with the same binding phrase (Figures~\ref{fig:car-wiring} and~\ref{fig:radio-link}). Packet rate is set to 333\,Hz Full and switch mode to 12ch Mixed so CH9 and CH10 carry full proportional resolution for car throttle and steering instead of the 6-step resolution of standard Hybrid mode.
+
+Telemetry is switched off for the entire model (with fixed TX power, e.g.\ 100\,mW). ExpressLRS users running two receivers close together with telemetry enabled on one have seen the second receiver's range collapse to 10--20\,m from adjacent-channel overload. On a flying car the two receivers sit centimetres apart. Losing telemetry on the Pocket screen is fine: the DJI goggles still show ELRS link quality (\param{RSSI\_TYPE 3}) and battery voltage through ArduPilot's OSD, and both failsafes keep working.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/wiring/car_wiring.pdf}
+  \caption{WLtoys 144016 drive electronics: 2S pack with T-plug-to-XT30 adapter, Hobbywing QuicRun WP-1625 ESC/BEC, RadioMaster ER3C-i receiver, 390 motor, and JX PDI-1181MG steering servo.}
+  \label{fig:car-wiring}
+\end{figure}
+
+\begin{sidewaysfigure}
+  \centering
+  \includegraphics[width=\textwidth]{../figures/wiring/radio_link.pdf}
+  \caption{One RadioMaster Pocket driving both ExpressLRS receivers (333\,Hz Full, 12ch Mixed, telemetry off) and the channel split between drone (CH1--7) and car (CH9--10).}
+  \label{fig:radio-link}
+\end{sidewaysfigure}
+
+% =========================================================================
+% Section 4: Parts and printing
+% =========================================================================
+\FloatBarrier
+\section{Parts and printing}
+
+All print files live under \param{print-files/} (\param{car-kit/} and \param{drone-side/}). The car kit is designed and load-checked for PETG-CF (1.30\,g/cm$^3$), while the first test-fit prints on the car are plain PLA so I can check clearances cheaply before printing the flight parts in PETG-CF (PLA softens in hot sun and snaps cleanly on impact). Masses in Table~\ref{tab:parts} come directly from the exported STL mesh volumes at PETG-CF density; realistic printed mass at 4 walls, 5 top/bottom layers, and 35\% gyroid infill runs about 88\% of solid volume.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Printed part inventory, STL mesh volumes, PETG-CF masses, and bed orientations.}
+  \label{tab:parts}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{2.95cm} r r r l >{\raggedright\arraybackslash}X l@{}}
+    \toprule
+    Part no. & Name & Qty & Vol (cm$^3$) & Solid / est. & Footprint (mm) & Bed orientation & Supp. \\
+    \midrule
+    \zpart{Z1-101} & Deck & 1 & 74.80 & 97.2 / 85.6\,g & 203.5$\times$55.0$\times$14.8 & Flat underside-down & No \\
+    \zpart{Z1-102} & Front Bridge & 1 & 7.08 & 9.2 / 8.1\,g & 51.0$\times$29.6$\times$12.0 & Flat on rear face & No \\
+    \zpart{Z1-103} & Nose Mount & 1 & 8.81 & 11.5 / 10.1\,g & 40.5$\times$33.4$\times$45.0 & Upside-down on top flange (5\,mm brim) & No \\
+    \zpart{Z1-104} & Rear Arch & 1 & 12.96 & 16.8 / 14.8\,g & 47.6$\times$44.0$\times$29.5 & Flat on 5$^\circ$ rear face & No \\
+    \zpart{Z1-105} & Span Shim (0.5 / 1.0 / 1.5 / 2.0\,mm) & 1 set & 0.78$^*$ & 1.0 / 0.9\,g$^*$ & 44.0$\times$28.7$\times$1.0$^*$ & Flat on 5$^\circ$ face (100\% infill) & No \\
+    \zpart{Z1-106} & Tail Dock & 1 & 15.03 & 19.5 / 17.2\,g & 74.6$\times$44.0$\times$11.1 & Upside-down on dock top & No \\
+    \zpart{Z1-107} & Deck Shim (0.5 / 1.0 / 1.5 / 2.0\,mm, 4 each) & 4 plates & 0.11--0.44 & $< 1$\,g ea & 29.8$\times$17.8$\times$0.5--2.0 & Flat (100\% infill) & No \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textbf{Car kit total} \textit{(incl.\ 1.0\,mm shim)}} & \textbf{6} & \textbf{119.45} & \textbf{155.3 / 136.7\,g} & Max 203.5$\times$55.0 & & \textbf{Zero} \\
+    \midrule
+    \zpart{Z1-201} & Drone Rail & 1 & 19.69 & 25.6 / 22.5\,g & 41.6$\times$96.0$\times$13.5 & Flat & No \\
+    \zpart{Z1-202} & Belly Dock \textit{(drone-only)} & 1 & 50.80 & 66.0 / $\sim$40\,g$^\dagger$ & 58.0$\times$109.5$\times$40.3 & Upside-down (drone face down) & Yes \\
+    \zpart{Z1-203} & Landing Pad \textit{(drone-only)} & 1 & 18.29 & 23.8 / $\sim$20\,g$^\dagger$ & 132.7$\times$126.0$\times$7.4 & Flat top-face-down & No \\
+    \zpart{Z1-301} & Sensor Pod & 1 & 20.29 & 26.4 / 23.2\,g & 40.1$\times$42.0$\times$27.7 & Rear-face or flat & Light \\
+    \zpart{Z1-302} & Pod Cap & 1 & 2.87 & 3.7 / 3.3\,g & 40.1$\times$11.9$\times$21.7 & Flat back-down (Z logo up) & No \\
+    \zpart{Z1-401} & Rail Fit Gauge (0.10 / 0.15 / 0.20\,mm) & 3 & 5.97--6.00 & 7.8\,g ea & 53.0$\times$15.0$\times$12.0 & Flat underside-down & No \\
+    \zpart{Z1-402} & Preload Clips (2 / 3 / 4\,mm, opt.) & 3 & 0.11--0.23 & $< 1$\,g & 14.0$\times$12.6$\times$2--4 & Flat & No \\
+    \bottomrule
+  \end{tabularx}\\[3pt]
+  \begin{minipage}{\textwidth}
+    \scriptsize\itshape
+    $^*$Nominal 1.0\,mm shim shown (0.5 / 1.5 / 2.0\,mm shims are 0.39 / 1.17 / 1.56\,cm$^3$). $^\dagger$\zpart{Z1-202} and \zpart{Z1-203} are printed lighter (3 walls, 15--20\% infill) at $\sim$60\,g combined.
+  \end{minipage}
+\end{table}
+
+Car-kit print settings on the Creality K1 Max (0.4\,mm hardened steel nozzle): dry PETG-CF at 255--265\,$^\circ$C, low part-cooling fan (15--30\%) for interlayer bond strength, 0.20\,mm layers, 4 walls (1.68\,mm perimeter), 5 top and 5 bottom layers, 35\% gyroid infill, 0.15\,mm elephant-foot compensation, outer wall speed 50--80\,mm/s so the 5.7\,mm nut-pocket bridges stay flat, and supports off. Add a 5\,mm outer brim on \zpart{Z1-103 Nose Mount} (45\,mm tall on a 391\,mm$^2$ base) and print all four \zpart{Z1-105 Span Shims} solid ($\sim$10\,min total).
+
+\begin{figure}[htbp]
+  \centering
+  \screenframe{\includegraphics[width=0.78\textwidth,trim=0 45 10 15,clip]{../figures/screens/creality_print_plate.jpg}}
+  \caption{All car-kit parts and shims nested on one Creality K1 Max plate in Creality Print (initial PLA test-fit batch, zero supports).}
+  \label{fig:creality-plate}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.66\textwidth]{../figures/renders/06_kit_only.png}
+  \caption{Isolated CAD render of the printed car kit and rear sensor pod.}
+  \label{fig:kit-only}
+\end{figure}
+
+Two dimensions on the 144016 reference model (\param{2710} rear tower web thickness and the stock X-plate nut thread) couldn't be pulled from public CAD, so I check six quick caliper numbers on the real car before printing the flight parts (Table~\ref{tab:caliper}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Six caliper checks on the WLtoys 144016 before printing the flight car kit.}
+  \label{tab:caliper}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}r >{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \# & Measurement on the 144016 & Model expected & Why it matters \\
+    \midrule
+    1 & Stock X-plate silver nyloc nut across flats + exposed stud height & 5.5\,mm AF (M3) or 5.0\,mm AF (M2.5); stud $\le 4.5$\,mm & Picks M3$\times$10 vs.\ M2.5$\times$10 brass standoffs \\
+    2 & Clear width between front \param{2711} inner spare shock bosses & $\ge 16.0$\,mm & \zpart{Z1-103} neck is 14.0\,mm (1.0\,mm/side clear) \\
+    3 & Rear \param{2710} flat web thickness & 5.0\,mm est.\ (or 3.0\,mm) & Picks M2.6$\times$20 vs.\ M2.6$\times$18 rear screws \\
+    4 & Front \param{2711} web to rear \param{2710} web fore-aft span & 189.8\,mm & Selects \zpart{Z1-105 Span Shim} (0 to 2.0\,mm) \\
+    5 & Front and rear 4-hole vertical pitch + camber-link clearance & 10.5--11.56\,mm; eyes $\ge 18.5$\,mm from centre & Verified against $\pm 0.8$\,mm lower slots \\
+    6 & Tower top beams and ESC heatsink height above flat desk & Front 76.8, rear 77.7, ESC 64.5\,mm & Confirms deck clearance (underside at 89.5\,mm) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =========================================================================
+% Section 5: Assembly
+% =========================================================================
+\FloatBarrier
+\section{Assembly}
+
+\subsection{Fasteners and hardware}
+
+Total added car-kit hardware comes to roughly 21\,g, all off-the-shelf (Table~\ref{tab:hardware}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Fastener and hardware bill of materials.}
+  \label{tab:hardware}
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}r >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Qty & Fastener / hardware & Where used & Notes \\
+    \midrule
+    9 & Plain steel M3 hex nut (ISO~4032 / DIN~934, 5.5\,mm AF) & \zpart{Z1-102} (2), \zpart{Z1-103} (2), \zpart{Z1-104} (5) & Plain nuts only, not nyloc \\
+    2 & Brass F-F hex standoff M3$\times$10\,mm (5.5\,mm AF) & Centre X-plate steering studs $\to$ \zpart{Z1-102} & If nut is 5.0\,mm AF: M2.5$\times$10 standoff + M2.5$\times$10 SHCS + 4$\times$ OD 7\,mm M3 washers \\
+    2 & M3$\times$10\,mm socket head cap screw (ISO~4762) + M3 washers & \zpart{Z1-102 Front Bridge} feet $\to$ standoffs & Engages 4.2--4.5\,mm into 10\,mm standoff \\
+    7 & M3$\times$12\,mm socket head cap screw (ISO~4762) & \zpart{Z1-101 Deck} $\to$ \zpart{Z1-102}, \zpart{Z1-103}, \zpart{Z1-104} & No washers (rubs rail; see text); \zpart{Z1-107} shims as needed \\
+    4 & M2.6$\times$16\,mm pan-head self-tapping screw & \zpart{Z1-103 Nose Mount} $\to$ front tower \param{2711} + \param{1254} & Replaces stock M2.6$\times$8 screws \\
+    4 & M2.6$\times$20\,mm pan-head self-tapping screw & \zpart{Z1-104 Rear Arch} + shim $\to$ rear tower \param{2710} + \param{1254} & Use M2.6$\times$18\,mm if real \param{2710} web is 3.0\,mm \\
+    2 & M3$\times$12\,mm socket head cap screw + M3 washers & \zpart{Z1-106 Tail Dock} $\to$ \zpart{Z1-104 Rear Arch} & OD 7$\times$0.5\,mm washer preferred \\
+    1 & M3$\times$12\,mm socket/pan self-tapping screw & \zpart{Z1-106} / \zpart{Z1-202} $\to$ \zpart{Z1-301 Sensor Pod} lock & Threads into 2.6\,mm pilot \\
+    2 & M3$\times$14\,mm countersunk self-tapping screw & \zpart{Z1-101 Deck} (or \zpart{Z1-202}) $\to$ \zpart{Z1-201 Drone Rail} & Side lock screws \\
+    2 & M2.6$\times$12\,mm countersunk self-tapping screw & \zpart{Z1-302 Pod Cap} $\to$ \zpart{Z1-301 Sensor Pod} & 2.2\,mm pilots (not M3) \\
+    4 & M3$\times$30\,mm countersunk machine screw & \zpart{Z1-201 Drone Rail} $\to$ Mario 5 bottom plate & Replaces the 4 stock M3$\times$16 frame bolts \\
+    3 & M3$\times$12\,mm countersunk self-tapping screw & \zpart{Z1-203 Landing Pad} $\to$ \zpart{Z1-202 Belly Dock} & Drone-only configuration \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Leave washers off all seven deck screws. The counterbores in \zpart{Z1-101 Deck} are 3.80\,mm deep below the dovetail floor that \zpart{Z1-201 Drone Rail} slides across. An ISO~4762 M3 socket head (3.00\,mm) on top of a standard 0.8\,mm washer adds up to 3.80\,mm, leaving 0.00\,mm of margin so the drone rail rubs the three rear bolt heads every time you slide it on. Omitting washers on the deck screws opens up $+0.80$\,mm of clearance underneath the rail, and the 5.5\,mm socket head already bears cleanly on the 3.4\,mm hole.
+
+I don't use threadlocker on this build. Check and re-tighten all screws after the first few runs once the printed parts settle.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[b]{0.55\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,trim=0 0 0 185,clip]{../figures/history/3_final-car-kit_WLtoys-144016_2026-12-16/images/exploded_view.png}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.42\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{../figures/renders/05_car_with_kit.png}
+  \end{minipage}
+  \caption{Left: exploded assembly showing all nine side-loading M3 hex nuts, brass standoffs, span shim, and fasteners. Right: assembled car kit on the WLtoys 144016 chassis.}
+  \label{fig:exploded-and-kit}
+\end{figure}
+
+\subsection{Assembly steps}
+
+\begin{enumerate}
+  \item Load all nine plain M3 hex nuts into their side slots on the bench before touching the car. Push each nut flat-side-parallel all the way to the blind V-notch: 2 into the front face of \zpart{Z1-102 Front Bridge}, 2 into the right face of \zpart{Z1-103 Nose Mount}, and 5 into \zpart{Z1-104 Rear Arch} (2 from the front top, 1 from the right top-rear, and 2 into the outer rear ears). A strip of masking tape over the slot mouths keeps them from falling out while handling; once \zpart{Z1-104} is mounted, the rear shock springs sit 2.79\,mm outside the ear slots and trap those two nuts mechanically.
+  \item Unscrew only the two stock silver nyloc nuts on top of the centre X-plate behind the front shock tower, leaving the bottom-up steering step screws untouched. Thread one 10\,mm brass female-female hex standoff onto each stud and snug it onto the X-plate, then bolt \zpart{Z1-102 Front Bridge} onto the standoffs with 2$\times$ M3$\times$10 SHCS and washers. If the car's studs are M2.5, put one OD 7\,mm M3 washer underneath each foot and one on top.
+  \item Remove the stock rear wing stay (\param{1258}) and all eight stock tower-to-gearbox screws. Hold \zpart{Z1-103 Nose Mount} flush on the front tower and drive 4$\times$ M2.6$\times$16 pan-head screws straight in. Put the nominal 1.0\,mm \zpart{Z1-105 Span Shim} behind the rear tower, hold \zpart{Z1-104 Rear Arch} behind it (with its rear-ear nuts already seated), and start 4$\times$ M2.6$\times$20 screws loosely. Dry-fit \zpart{Z1-101 Deck} across the tops to make sure all five round holes drop in without pulling the towers; swap to 0, 0.5, 1.5, or 2.0\,mm shim if needed, level \zpart{Z1-104}, and tighten the four rear screws.
+  \item Bolt \zpart{Z1-106 Tail Dock} onto the flat back of \zpart{Z1-104} with 2$\times$ M3$\times$12 SHCS and washers. Put the MicoVIO inside \zpart{Z1-301 Sensor Pod} (arrow forward, lens down), close \zpart{Z1-302 Pod Cap} with 2$\times$ M2.6$\times$12 CSK screws, slide the pod into \zpart{Z1-106} from the rear, lock it with 1$\times$ M3$\times$12, and zip-tie the cable into the top groove.
+  \item Lay \zpart{Z1-101 Deck} loosely on the three bracket tops. If it rocks, slip \zpart{Z1-107 Deck Shims} onto the screw slots of the low bracket until it sits flat, then tighten all 7$\times$ M3$\times$12 SHCS with no washers. Compress front and rear suspension by hand through full travel to confirm nothing touches.
+  \item Bolt \zpart{Z1-201 Drone Rail} under the Mario 5 bottom plate with 4$\times$ M3$\times$30 CSK bolts (Figure~\ref{fig:drone-rail}). Slide the drone forward into \zpart{Z1-101 Deck} from the rear until it hits the front stop and drive the 2$\times$ M3$\times$14 CSK side lock screws.
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.64\textwidth,trim=0 130 0 30,clip]{../figures/renders/07_drone_with_rail.png}
+  \caption{Mario 5 with \zpart{Z1-201 Drone Rail} bolted underneath using four M3$\times$30 countersunk screws (v1.0 rail shown; v1.1 has 4\,mm taller posts).}
+  \label{fig:drone-rail}
+\end{figure}
+
+To switch to drone-only VIO flights, pull the two deck lock screws, slide the drone off the back, pull the single pod screw, move \zpart{Z1-301 Sensor Pod} into \zpart{Z1-202 Belly Dock} (with \zpart{Z1-203 Landing Pad} bolted underneath by 3$\times$ M3$\times$12), wind the spare cable in a figure-8 around the two rear cleats on \zpart{Z1-202}, and slide the dock onto \zpart{Z1-201 Drone Rail}. For bare freestyle acro, take the belly dock off completely. On the car, unstrap the 2S LiPo and slide it straight out the left side bay without undoing any screws.
+
+% =========================================================================
+% Section: First fit on the real car
+% =========================================================================
+\FloatBarrier
+\section{First fit on the real car}\label{sec:first-fit}
+
+\subsection{Building it}
+
+By 17 December the car was stripped down to the chassis, the stock receiver board and its five-wire servo were out, and the QuicRun WP-1625 had an XT30 soldered on in place of the old T-plug lead. On the drone side, the MicoVIO went onto T6/R6, the M10 GPS moved to T3/R3, and the MTF-02P came off for good (Figure~\ref{fig:build-photos}).
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[b]{0.235\textwidth}\centering
+    \includegraphics[width=\linewidth]{../figures/photos/01_stock_144016.jpg}\\[-1pt]{\scriptsize (a)}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.355\textwidth}\centering
+    \includegraphics[width=\linewidth]{../figures/photos/02_front_tower_test_fit.jpg}\\[-1pt]{\scriptsize (b)}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.355\textwidth}\centering
+    \includegraphics[width=\linewidth]{../figures/photos/05_fc_solder_joints.jpg}\\[-1pt]{\scriptsize (c)}
+  \end{minipage}\\[6pt]
+  \begin{minipage}[b]{0.355\textwidth}\centering
+    \includegraphics[width=\linewidth]{../figures/photos/04_drone_wiring.jpg}\\[-1pt]{\scriptsize (d)}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.265\textwidth}\centering
+    \includegraphics[width=\linewidth]{../figures/photos/06_drone_with_micovio.jpg}\\[-1pt]{\scriptsize (e)}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.265\textwidth}\centering
+    \includegraphics[width=\linewidth]{../figures/photos/07_car_esc_xt30.jpg}\\[-1pt]{\scriptsize (f)}
+  \end{minipage}
+  \caption{Build photos. (a) The 144016 as it came, with the stock receiver/ESC board. (b) Test-fitting \zpart{Z1-103 Nose Mount} on the front tower. (c) Flight controller after moving the MicoVIO to UART6 and the GPS to UART3. (d) The Mario 5 on the bench during soldering. (e) The MicoVIO in \zpart{Z1-301 Sensor Pod} next to the drone. (f) The car ESC with its new XT30 lead.}
+  \label{fig:build-photos}
+\end{figure}
+
+\subsection{The deck didn't go on}
+
+With \zpart{Z1-102}, \zpart{Z1-103} and \zpart{Z1-104} bolted to the car (printed in plain PLA for the fit check), \zpart{Z1-101 Deck} would not sit down. Looking through the counterbores, some of them showed plastic underneath instead of the nut hole, and the deck rocked.
+
+I skipped the six caliper checks in Table~\ref{tab:caliper} and went straight to printing, so I had to measure the problem after the fact. I didn't trust a single photo, so I took a set: top views with a steel rule across the brackets, and side views with the car on its side, shot from as far away as the phone allowed to cut down perspective. The scale in each photo comes from features I know exactly, the hole pitches on the brackets themselves (14.0\,mm on the nose mount, 22.0\,mm on the bridge, 15.0\,mm on the rear arch), because they sit at the same height as the thing being measured. The rule on the floor sits about 90\,mm lower, and that alone is a 15--20\% scale error from a phone held half a metre up.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[b]{0.485\textwidth}\centering
+    \includegraphics[width=\linewidth]{../figures/photos/10_bracket_height_check.jpg}\\[-1pt]{\scriptsize (a)}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.485\textwidth}\centering
+    \includegraphics[width=\linewidth]{../figures/photos/09_bracket_hole_check.jpg}\\[-1pt]{\scriptsize (b)}
+  \end{minipage}
+  \caption{Measuring the printed brackets on the car. (a) Side view, front to the left. The front bridge on its brass standoffs stands about 2\,mm proud of the nose mount. (b) Top view used for the hole spacing, scaled from the bracket hole pitches rather than the rule.}
+  \label{fig:fit-photos}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{First fit on the 144016, measured from photos (scale from bracket hole pitch).}
+  \label{tab:first-fit}
+  \small
+  \begin{tabular}{@{}l r r r@{}}
+    \toprule
+    Quantity & Design & Measured & Error \\
+    \midrule
+    Front bridge top vs.\ nose mount top & 0.0\,mm & $+1.6$ to $+2.3$\,mm & $\approx +2$\,mm \\
+    Rear arch top vs.\ nose mount top & 0.0\,mm & $-0.3$ to $+1.6$\,mm & $\approx +0.5$\,mm \\
+    Nose front hole to rear-arch hole pair & 169.5\,mm & 170--173\,mm & $+0.5$ to $+3$\,mm \\
+    Nose rear hole to bridge holes & 14.5\,mm & 14.7--14.9\,mm & $\approx +0.3$\,mm \\
+    Play in a round D3.4 hole on an M3 & & & $\pm 0.2$\,mm \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Two things were wrong (Table~\ref{tab:first-fit}). The front bridge sits about 2\,mm too high: the X-plate height on the real car isn't what I'd estimated, and a 10\,mm standoff can't be trimmed. And the deck had round holes at the nose and the rear and only $\pm 2$\,mm slots at the bridge, so a millimetre or two of print and assembly error was enough to block a screw. A deck that only fits when every part is perfect is a bad design for something printed and bolted to a toy car.
+
+There was a third problem on the drone side. The Mario 5 has yellow TPU guards under the camera and the antenna, and with the bottom plate only 9.5\,mm above the deck, they dragged along the deck as I slid the drone in. You can see the white scuff lines on the PLA (Figure~\ref{fig:scrape}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.36\textwidth]{../figures/photos/11_deck_rail_scrape.jpg}
+  \caption{White scuff marks on the PLA deck where the drone's TPU guards dragged during slide-in.}
+  \label{fig:scrape}
+\end{figure}
+
+\subsection{The fix}
+
+Rather than chase each millimetre, I changed the kit so it no longer needs to be exact (version 1.1, Table~\ref{tab:fix-v11}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Changes in version 1.1 of the car kit and drone rail.}
+  \label{tab:fix-v11}
+  \small
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Part & v1.0 & v1.1 \\
+    \midrule
+    \zpart{Z1-101 Deck} & 5 round D3.4 holes, $\pm 2$\,mm slots at the bridge only & All 7 holes are D3.6 slots, $\pm 3.0$\,mm fore-aft, with stadium counterbores of the same depth \\
+    \zpart{Z1-102 Front Bridge} & Deck seat at the nose-mount height & Deck seat and nut pockets 2.5\,mm lower; feet and standoffs unchanged \\
+    \zpart{Z1-107 Deck Shim} & (none) & New: slotted shims, 0.5 / 1.0 / 1.5 / 2.0\,mm, four of each \\
+    Deck screws & 7$\times$ M3$\times$10 & 7$\times$ M3$\times$12, so the screws still reach through the nuts with up to 3\,mm of shims \\
+    \zpart{Z1-201 Drone Rail} & Posts 3.2\,mm, drone 9.5\,mm above the rail base & Posts 7.2\,mm, drone 13.5\,mm above; dovetail unchanged \\
+    Rail screws & 4$\times$ M3$\times$25 CSK & 4$\times$ M3$\times$30 CSK \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The bridge now sits about half a millimetre \emph{below} the other two brackets on purpose. Shims can only raise a bracket, so it is easier to start low and build up than to sand a printed part down. On the car, I lay the deck on loose, see which corner rocks, and stack shims under the low bracket until it sits flat. The $\pm 3$\,mm slots absorb the fore-aft error, and the counterbores are stadiums too, so a screw head never lands on the edge of a round pocket. The three rear screw heads stay 0.8\,mm under the drone rail's path.
+
+On the drone side, the four posts on \zpart{Z1-201 Drone Rail} are 4\,mm longer. That lifts the Mario 5 and its TPU guards clear of the deck, while the dovetail and its 0.15\,mm fit stay exactly the same, so the drone slides in on the rail and nothing else.
+
+The lesson is simple: when a part has to bolt to something I modelled from estimates, every hole gets a slot and every height gets a shim. The six caliper checks are still worth doing, but the kit no longer depends on them.
+
+
+% =========================================================================
+% Section 6: Controls
+% =========================================================================
+\FloatBarrier
+\section{Controls}
+
+One RadioMaster Pocket handles both vehicles through EdgeTX mixes and logical switches (Figure~\ref{fig:pocket-controls} and Table~\ref{tab:channels}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/radio/pocket_controls.pdf}
+  \caption{RadioMaster Pocket switch and stick assignments for ZENITH Z1 (Mode 2, ELRS 333\,Hz Full, 12ch Mixed, telemetry off). Photo: RadioMaster.}
+  \label{fig:pocket-controls}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{ExpressLRS channel assignments and EdgeTX switch logic.}
+  \label{tab:channels}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}l l l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Channel & Radio input & Receiver & Function \\
+    \midrule
+    CH1--4 & Sticks (AETR) & Drone (FC) & Roll, pitch, throttle, yaw (active in FLY) \\
+    CH5 & \sw{SC} (toward you) & Drone (FC) & ARM / DISARM (\param{RC5\_OPTION 153}, \param{ARMING\_RUDDER 0}) \\
+    CH6 & \sw{SA} (+ \sw{SE} logic) & Drone (FC) & \sw{SA} on = EASY (Loiter), \sw{SA} off = ACRO (STABILIZE for first flights); \sw{SE} triggers LAND \\
+    CH7 & \sw{SB} & Drone (FC) & AutoTune (\param{RC7\_OPTION 17}) during setup; after tuning, \sw{SB} down = AUTO (outdoors, GPS) \\
+    CH9 & Right stick up/down & Car (ER3C-i out 1) & Car throttle / brake / reverse (active in DRIVE; held at 1500\,$\mu$s in FLY) \\
+    CH10 & Left stick left/right & Car (ER3C-i out 2) & Car steering (active in DRIVE; held at 1500\,$\mu$s in FLY) \\
+    mix & \sw{SD} & Radio logic & FLY / DRIVE mode interlock \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Switching \sw{SD} to DRIVE only latches while the drone is disarmed (\sw{SC} off), and once latched it blocks arming so the props can't spin while driving. Flipping \sw{SD} while armed or in flight does nothing. Splitting steering onto the left stick and throttle/brake/reverse onto the right stick keeps gas inputs from nudging steering by accident.
+
+The momentary \sw{SE} button only works in EASY (\sw{SA} on) while armed. Hold \sw{SE} for 1\,s on the ground to climb to 1.2\,m (\param{PILOT\_TKO\_ALT\_M 1.2}) and hover; press \sw{SE} again in the air to switch CH6 to LAND and disarm on touchdown. Moving \sw{SE} or pushing throttle up cancels landing back into hover. Because the Pocket's throttle stick does not self-centre, the radio ignores the bottomed-out throttle after a button takeoff until you move the stick past centre.
+
+If the radio link drops, the drone enters LAND (\param{FS\_THR\_ENABLE 3}) and the car's ER3C-i outputs jump to 1500\,$\mu$s (stopped and steered straight, overriding the default 988\,$\mu$s plane throttle failsafe). Figures~\ref{fig:fly-drive-states} and~\ref{fig:drive-to-fly} map the full state machine and transition sequence.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/diagrams/fly_drive_states.pdf}
+  \caption{FLY/DRIVE mode state machine, arming interlocks, and failsafe transitions.}
+  \label{fig:fly-drive-states}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/diagrams/drive_to_fly_sequence.pdf}
+  \caption{Nine-step drive-to-fly-to-drive sequence and corresponding car (ER3C-i) and drone (FC) control tracks.}
+  \label{fig:drive-to-fly}
+\end{figure}
+
+% =========================================================================
+% Section 7: Setup and first flights
+% =========================================================================
+\FloatBarrier
+\section{Setup and first flights}
+
+\subsection{MicoVIO bench check (done 29 November 2026)}
+
+Before soldering anything, I checked the MicoVIO over USB-C in MicoAir's MicoAssistant web tool and a read-only Python listener (\param{micovio\_check.py}). It shipped on firmware 1.0.10 and updated cleanly to 1.0.13. Installation angle stays at 0$^\circ$ (arrow forward), Local Loop Correction enabled, Heading aid off. Gyro calibration cut drift from about 0.87 / 0.47 / $-0.06\,^\circ$/s down to $0.00 \pm 0.05\,^\circ$/s. Carrying the module around the room over a textured floor passed tracking with VIO Quality 58--83 / 100, ToF height 0.07--0.84\,m, and a 50--65\,Hz output rate while tracking (100\,Hz while waiting; startup takes $\sim$12\,s after power-on).
+
+\subsection{Flash and bench setup (props off)}
+
+\begin{enumerate}
+  \item Keep the Betaflight \param{diff all} and \param{dump all} backups on hand, unplug the flight battery, hold the F405 V4 BOOT button while plugging in USB, and flash \texttt{arducopter-4.7.2-\allowbreak speedybeef4v4-\allowbreak micovio\_with\_bl.hex} via \param{dfu-util} or Betaflight Configurator. Future updates go over normal USB using the \param{.apj} file in QGroundControl.
+  \item Apply \param{bench.param} over USB and verify every parameter reads back (Table~\ref{tab:params} and Figure~\ref{fig:bench-param}). Betaflight PIDs don't translate to ArduPilot, so the starting tune uses ArduPilot's initial-parameter formula for 5.1-inch props on 6S (\param{INS\_GYRO\_FILTER 75}, rate D/T filters 37\,Hz, roll/pitch max accel 1674\,$^\circ$/s$^2$, yaw 314\,$^\circ$/s$^2$, \param{MOT\_THST\_EXPO 0.49}). Only the voltage and current scales carry over from Betaflight (\param{BATT\_VOLT\_MULT 11.0}, \param{BATT\_AMP\_PERVLT 25.0}).
+  \item Run 6-sided accelerometer calibration in QGroundControl, check live whether the M10 GPS exposes a compass (calibrate if present, otherwise disable compass), insert a FAT32-formatted 8\,GB microSD card, configure the Pocket (333\,Hz Full, 12ch Mixed, telemetry off, \sw{SC} on CH5) and calibrate stick endpoints, run the props-off motor test (\param{FRAME\_TYPE 12}, Betaflight props-in order) to set \param{MOT\_SPIN\_ARM} / \param{MOT\_SPIN\_MIN}, confirm switching the radio off stops the idling motors, and check OSD voltage against a multimeter.
+\end{enumerate}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Key ArduPilot Copter 4.7.2 parameters for bench setup and MicoVIO integration.}
+  \label{tab:params}
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{5.5cm} >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Group & Key ArduPilot 4.7.2 parameters & Values / meaning \\
+    \midrule
+    Frame and ESC & \param{FRAME\_CLASS}, \param{FRAME\_TYPE}, \param{MOT\_PWM\_TYPE} & \param{1}, \param{12} (Betaflight X), \param{6} (DShot600) \\
+    OSD (O4 / N3) & \param{SERIAL1\_PROTOCOL}, \param{OSD\_TYPE}, \param{MSP\_OPTIONS}, \param{OSD1\_TXT\_RES} & \param{42} (115,200), \param{5} (DisplayPort), \param{8} (INAV font), \param{1} (50$\times$18 HD) \\
+    Battery (6S Li-ion) & \param{BATT\_CAPACITY}, \param{BATT\_LOW\_VOLT}, \param{BATT\_CRT\_VOLT}, \param{BATT\_FS\_VOLTSRC} & \param{5000}, \param{19.8}\,V (warn), \param{19.2}\,V (land), \param{1} (sag-comp); LiPo: \param{21.6}/\param{21.0}\,V \\
+    Safety and modes & \param{FS\_THR\_ENABLE}, \param{ARMING\_RUDDER}, \param{RC5\_OPTION}, \param{FLTMODE\_CH}, \param{PILOT\_TKO\_ALT\_M} & \param{3} (land), \param{0}, \param{153} (arm), \param{6}, \param{1.2}\,m \\
+    MicoVIO (Stage 5) & \param{SERIAL6\_PROTOCOL}/\param{\_BAUD}, \param{MAVn\_OPTIONS}, \param{VISO\_TYPE}, \param{VISO\_YAW\_M\_NSE} & \param{2} / \param{921}, \param{2}, \param{3}, \param{0.1} \\
+    Rangefinder / EKF3 & \param{RNGFND1\_TYPE}/\param{\_MIN}/\param{\_MAX}/\param{\_ORIENT}, \param{EK3\_SRC1\_POSXY/VELXY/VELZ/POSZ/YAW} & \param{10} / \param{0.01} / \param{12} / \param{25}; \param{6 / 6 / 6 / 2 / 6} \\
+    Sensor offset & \param{VISO\_POS\_X}, \param{VISO\_POS\_Y}, \param{VISO\_POS\_Z} & Belly mode: \param{0.009}, \param{0}, \param{0.05}\,m (car mode: measure on finished 144016) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \VerbatimInput[
+    firstline=10,
+    lastline=19,
+    fontsize=\scriptsize,
+    frame=single,
+    framerule=0.4pt,
+    framesep=5pt,
+    numbers=left,
+    numbersep=6pt
+  ]{../../firmware/params/bench.param}
+  \vspace{2pt}
+  \VerbatimInput[
+    firstline=35,
+    lastline=47,
+    fontsize=\scriptsize,
+    frame=single,
+    framerule=0.4pt,
+    framesep=5pt,
+    numbers=left,
+    numbersep=6pt
+  ]{../../firmware/params/bench.param}
+  \caption{Excerpt of the bench parameter file (\param{firmware/params/bench.param}, lines 10--19 and 35--47) covering serial ports, radio-loss failsafe, arming safety, and channel 6 flight modes.}
+  \label{fig:bench-param}
+\end{figure}
+
+\subsection{Progressive flight stages (next)}
+
+\begin{enumerate}
+  \item Bare drone hovers and AutoTune \#1: outdoors over grass in calm wind, no printed parts and no MicoVIO. Start with a 30\,s hover in STABILIZE at $\sim$1\,m, pull the microSD log to check vibration, fly a 1--2\,min batch-logged hover to set the harmonic notch filter in ArduPilot Filter Review, then run AutoTune in ALT\_HOLD on \sw{SB} (5--10\,min; land and disarm with \sw{SB} still on to save). Swap \param{FLTMODE1} from STABILIZE to ACRO and raise rates from ArduPilot's 360\,$^\circ$/s default toward Betaflight's $\sim$670\,$^\circ$/s. Save as \param{params-drone-bare.param}.
+  \item MicoVIO walk test and drone-only hold: fit \zpart{Z1-301 Sensor Pod} into \zpart{Z1-202 Belly Dock} and \zpart{Z1-203 Landing Pad}, turn on \param{SERIAL6} and EKF3 external vision, wait 12\,s after power-up (props off), and carry the drone 1\,m forward and 90$^\circ$ in yaw while checking that QGroundControl tracks $+1$\,m north and heading and accepts LOITER. Then hover in ALT\_HOLD over a textured floor, flip \sw{SA} to EASY at 1\,m, and check hands-off hold plus yaw-in-place (circling means \param{VISO\_POS} needs trimming). Save as \param{params-drone-vio.param}.
+  \item Car drive and dual-receiver range test: fill the four oil shocks and fit the 1.2\,mm springs, test WP-1625 / JX servo / ER3C-i drive controls and the 1500\,$\mu$s radio-off stop, then set the powered, disarmed drone on top of the car and walk out at least 100\,m in the open to confirm clean range with telemetry off.
+  \item Flying-car hops and AutoTune \#2: mount the drone on the car with the pod in \zpart{Z1-106 Tail Dock} and measured car-mode \param{VISO\_POS} offsets. Start with 10\,s hops at 30\,cm in ALT\_HOLD so \param{MOT\_HOVER\_LEARN} adapts to the heavier aircraft, then run a second AutoTune with the car attached (carrying the buggy more than triples the weight) and save \param{params-flying-car.param}. Set up the EdgeTX \sw{SE} takeoff/land mixes once hover behaviour is solid.
+\end{enumerate}
+
+% =========================================================================
+% Section 8: Autonomy and flight data
+% =========================================================================
+\section{Autonomy and flight data}
+
+After both AutoTunes are saved, \sw{SB} moves from AutoTune to AUTO mode. Missions are planned in QGroundControl on a laptop and uploaded over USB before flying. AUTO is outdoors only with a valid GPS lock; on radio loss, \param{FS\_THR\_ENABLE 3} lands the aircraft in place.
+
+ArduPilot writes full binary flight logs to the F405 V4's 8\,GB microSD card on every flight: attitude, altitude, battery voltage and current, motor outputs, IMU FFT vibration data, and EKF3 position estimates. Alongside that, the DJI goggles record onboard DVR with the live HD DisplayPort OSD (cell voltage, current, altitude, flight mode, ELRS link quality), so every test clip carries the live numbers.
+
+Nothing has flown yet as of 17 December 2026. Real hover-current, vibration, and position-hold plots will replace this note once the first flights are logged.
+
+% =========================================================================
+% Section 9: Status and next steps
+% =========================================================================
+\section{Status and next steps}
+
+Done as of 17 December 2026: MicoVIO updated to 1.0.13, gyro calibrated, and bench tracking passed (58--83 / 100 quality); custom ArduPilot 4.7.2 compiled and symbol-audited with 95,644 bytes of flash free; drone soldered (MicoVIO on UART6, GPS on UART3, MTF-02P removed); car stripped to the chassis with the QuicRun WP-1625 on an XT30; first PLA fit check on the car, which led to version 1.1 of the deck, front bridge and drone rail (Section~\ref{sec:first-fit}).
+
+Next up: reprint \zpart{Z1-101}, \zpart{Z1-102}, \zpart{Z1-107} and \zpart{Z1-201}, shim the deck flat, centre the steering servo on the ER3Ci, then flash ArduPilot and clear the bench checks, and move into bare hovers, AutoTune, the MicoVIO walk test, a car range test, and flying-car hops.
+
+\subsection*{Credits}
+
+Mario 5 reference scan by PrintedForFun (CC BY-NC). WLtoys 144001 gearbox housing (\param{1254}) CAD by ETechLabs (CC BY). WLtoys 124008 front shock tower (\param{2711}) replica STL by Alexandre M.\ (CC BY-NC). WLtoys 144010 exploded view used for hardware reference. SpeedyBee, WLtoys, DJI, RadioMaster, MicoAir, Hobbywing, and ArduPilot are trademarks of their respective owners. Designed and built by Zhihao Wu.
+
+\end{document}

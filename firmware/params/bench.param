@@ -1,0 +1,66 @@
+# Step 4 — bench setup, plain drone (ArduPilot Copter 4.7.2, speedybeef4v4 custom build)
+# Applied with: python tools/fc_tool.py apply params/bench.param --write
+# Every name is checked against the live flight controller before anything is written.
+
+# Frame and motors (Betaflight motor order, props-in; DShot600 like Betaflight)
+FRAME_CLASS,1
+FRAME_TYPE,12
+MOT_PWM_TYPE,6
+
+# Ports
+SERIAL1_PROTOCOL,42      # DJI O4 Lite: MSP DisplayPort OSD
+SERIAL1_BAUD,115
+OSD_TYPE,5               # MSP DisplayPort
+MSP_OPTIONS,8            # INAV-style font table (DJI N3 goggles)
+OSD1_TXT_RES,1           # HD 50x18
+SERIAL2_PROTOCOL,23      # ELRS receiver
+RSSI_TYPE,3              # link quality from ELRS
+SERIAL3_PROTOCOL,5       # M10 GPS (moved to T3/R3)
+SERIAL6_PROTOCOL,-1      # MicoVIO port, off until Step 6 (stops the GPS driver poking it)
+
+# Battery (Li-ion 6S 5000; scaled from my old Betaflight vbat 110 / ibata 400)
+BATT_MONITOR,4
+BATT_VOLT_MULT,11.0
+BATT_AMP_PERVLT,25.0
+BATT_CAPACITY,5000
+BATT_LOW_VOLT,19.8       # 3.3 V/cell (LiPo: 21.6)
+BATT_CRT_VOLT,19.2       # 3.2 V/cell (LiPo: 21.0)
+BATT_ARM_VOLT,20.3
+BATT_FS_VOLTSRC,1        # sag-compensated
+BATT_FS_LOW_ACT,0        # low = warning only
+BATT_FS_CRT_ACT,1        # critical = land
+MOT_BAT_VOLT_MAX,25.2
+MOT_BAT_VOLT_MIN,18.0
+
+# Safety
+FS_THR_ENABLE,3          # radio lost -> land (no GPS return home)
+ARMING_RUDDER,0          # sticks can never arm
+RC5_OPTION,153           # SC on channel 5 = arm/disarm
+
+# Flight modes on channel 6: 1 = SA off, 4 = radio's LAND command, 6 = SA on
+FLTMODE_CH,6
+FLTMODE1,0               # STABILIZE for first flights (ACRO later)
+FLTMODE2,2
+FLTMODE3,2
+FLTMODE4,9               # LAND
+FLTMODE5,2
+FLTMODE6,2               # ALT_HOLD (LOITER after Step 6)
+
+# Starting tune: ArduPilot's initial-parameter formula for 5.1" props, 6S
+INS_GYRO_FILTER,75
+INS_ACCEL_FILTER,10
+ATC_RAT_RLL_FLTD,37
+ATC_RAT_RLL_FLTT,37
+ATC_RAT_RLL_FLTE,0
+ATC_RAT_PIT_FLTD,37
+ATC_RAT_PIT_FLTT,37
+ATC_RAT_PIT_FLTE,0
+ATC_RAT_YAW_FLTD,0
+ATC_RAT_YAW_FLTE,2
+ATC_RAT_YAW_FLTT,37
+ATC_ACC_R_MAX,1674
+ATC_ACC_P_MAX,1674
+ATC_ACC_Y_MAX,314
+ATC_THR_MIX_MAN,0.1
+MOT_THST_EXPO,0.49
+MOT_THST_HOVER,0.2
