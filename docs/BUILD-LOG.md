@@ -66,8 +66,32 @@ What I did, what went wrong, and how I fixed it, in order. The design story and 
 
 **First drive.** The car drove on the floor on the new ESC, receiver and servo. Car side still to do: centre the servo, set end points, mount the receiver and battery properly.
 
+**Servo centred.** Took the arm off, powered the servo to centre, refitted the arm with the wheels straight.
+
+**Flashing ArduPilot: the GPS was blocking the bootloader.**
+- Saved the full Betaflight config first, then rebooted the flight controller into the STM32's built-in USB bootloader (DFU), both with the CLI `bl` command and by holding BOOT while plugging in.
+- **Problem:** the Mac never saw a DFU device. In normal Betaflight mode the same cable and port worked fine.
+- **How I found it:**
+  - The macOS kernel log showed the Mac detecting the board, then `setAddress` timing out five times and giving up with "persistent enumeration failures". The board was on the wire but never answered.
+  - Two things ruled out: a second USB port failed the same way, and it wasn't a hub issue.
+  - What had changed since the board last worked normally: the day before I soldered the M10 GPS onto UART3 (PC10/PC11). Betaflight's status showed the GPS connected with 23 satellites on **USB power alone**, so it was streaming data the moment the board powered up.
+  - The STM32's ROM bootloader doesn't only listen on USB; it also listens on UART3. With the GPS streaming into that pin, the bootloader stopped answering USB.
+- **Fix, without unplugging anything:**
+  1. Took UART3 out of Betaflight's config so it would leave the GPS alone after a reboot.
+  2. Opened `serialpassthrough UART3 57600 rxtx reset` and confirmed about 1,900 bytes/s of UBX coming from the GPS.
+  3. Sent one UBX-CFG-VALSET (RAM layer only) turning off the GPS's UBX and NMEA output. Traffic dropped to zero.
+  4. Dropped DTR to reset the flight controller. The GPS kept USB power, so it stayed quiet.
+  5. `bl` again: the Mac enumerated "STM32 BOOTLOADER" straight away.
+- Flashed the custom ArduPilot 4.7.2 (bootloader + firmware, 952,932 bytes) with `dfu-util` in about 2 minutes.
+- **Result:**
+  - ArduPilot boots, with gyro, accelerometer, barometer and compass healthy and motors on DShot600.
+  - After I set SERIAL3 to GPS, ArduPilot probed the GPS, switched it back to UBX at 230400 baud by itself, and had a 3D fix on 12 satellites.
+  - The RAM-only change was gone, so nothing was changed on the GPS for good.
+- Wrote the bench parameter file (40 changes), every value read back and checked.
+- **Lesson:** anything powered from USB and wired to UART1 or UART3 on an F4 board can stop DFU from working. Future firmware updates go over normal USB through the ArduPilot bootloader, so this only mattered once.
+
 ## Next
 
-- Flash ArduPilot on the flight controller (props off), bench setup, radio settings (333 Hz Full, 12 ch Mixed, telemetry off).
+- Bench setup (props off): level and compass calibration, radio settings (333 Hz Full, 12 ch Mixed, telemetry off), motor test.
 - Car on channels 9 and 10 with the FLY/DRIVE switch; steering limits and fail-safe 1500 µs on the car outputs.
 - First hovers, AutoTune, MicoVIO position hold, then flying-car hops.

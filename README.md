@@ -24,7 +24,8 @@ The full write-up is in **[docs/ZENITH-Z1.pdf](docs/ZENITH-Z1.pdf)**. It covers:
   - car stripped to the chassis, QuicRun WP-1625 fitted with an XT30;
   - first PLA fit check on the real car. The deck didn't go on: the front bridge sits about 2 mm high and the round deck holes left no room for print error. The drone's TPU guards also dragged on the deck. Version 1.1 of the deck, front bridge and drone rail fixes all three (see "First fit on the real car" in the PDF).
   - car electronics in: JX 3-wire servo, ER3C-i receiver bound to the Pocket, purple threaded oil shocks. The car drives.
-- **Next:** centre the steering servo and set its end points, flash ArduPilot, first hovers, AutoTune, then flying-car hops.
+  - ArduPilot 4.7.2 flashed and bench parameters written; GPS (M10) gets a 3D fix on the bench.
+- **Next:** level and compass calibration, radio setup with the FLY/DRIVE switch, motor test, first hovers, AutoTune, then flying-car hops.
 - **Day-by-day record** of what broke and how it got fixed: [docs/BUILD-LOG.md](docs/BUILD-LOG.md).
 - **After first flights:** flight logs and plots will be added.
 
