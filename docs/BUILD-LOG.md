@@ -105,6 +105,7 @@ What I did, what went wrong, and how I fixed it, in order. The design story and 
   - The field strength is steady at about 470 mGauss, a normal value for Earth's field.
   - After a reboot, ArduPilot reports "MAG0 initial yaw alignment complete".
   - With the battery in, logging to the microSD card shows healthy.
+  - North check: with the nose pointed north (phone compass), the drone read 0–1°.
 - Still to check in flight: how much motor current disturbs the compass (it sits on top of the stack). The flight log will show the heading error against the GPS course.
 
 ## Next
