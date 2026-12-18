@@ -90,8 +90,25 @@ What I did, what went wrong, and how I fixed it, in order. The design story and 
 - Wrote the bench parameter file (40 changes), every value read back and checked.
 - **Lesson:** anything powered from USB and wired to UART1 or UART3 on an F4 board can stop DFU from working. Future firmware updates go over normal USB through the ArduPilot bootloader, so this only mattered once.
 
+### Level and compass calibration
+
+- Accelerometer (six-side) calibration was clean: offsets under 0.2 m/s², scales within 0.4 % of 1.
+- **Problem:** the compass calibration in QGroundControl kept ending yellow or red. The USB cable is 1 m, so the drone was always turning within a metre of the laptop, and laptop magnets are strong enough to bend the fit.
+- I briefly switched the compass off and let ArduPilot take heading from GPS velocity (the GSF estimator). I went back to the compass because GSF only aligns once the drone is moving outdoors. GSF stays on in the background as the automatic emergency heading if the compass and GPS ever disagree in flight.
+- **Fix: calibrating without the cable.**
+  - A small script on the laptop waits for the flight battery, then starts the calibration on the flight controller over MAVLink with a 15 s delay, auto-retry and auto-save. I then unplug the USB.
+  - The flight controller runs the whole calibration by itself on battery power. The laptop only speaks the steps aloud: one slow full circle with each of the six sides facing the floor, then all six again faster.
+  - When the USB goes back in, the script checks whether the calibration is still running and whether the offsets changed.
+- First try failed: about 100 s of holding each side without full turns gave the fit too few directions. Second try, with a full circle per side, the calibrator restarted once on its own and then finished.
+- **Result:**
+  - New offsets about 417 / 6 / −18, scale 0.998.
+  - The field strength is steady at about 470 mGauss, a normal value for Earth's field.
+  - After a reboot, ArduPilot reports "MAG0 initial yaw alignment complete".
+  - With the battery in, logging to the microSD card shows healthy.
+- Still to check in flight: how much motor current disturbs the compass (it sits on top of the stack). The flight log will show the heading error against the GPS course.
+
 ## Next
 
-- Bench setup (props off): level and compass calibration, radio settings (333 Hz Full, 12 ch Mixed, telemetry off), motor test.
+- Bench setup (props off): radio settings (333 Hz Full, 12 ch Mixed, telemetry off), motor test.
 - Car on channels 9 and 10 with the FLY/DRIVE switch; steering limits and fail-safe 1500 µs on the car outputs.
 - First hovers, AutoTune, MicoVIO position hold, then flying-car hops.
