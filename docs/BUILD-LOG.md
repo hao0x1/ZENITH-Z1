@@ -108,8 +108,40 @@ What I did, what went wrong, and how I fixed it, in order. The design story and 
   - North check: with the nose pointed north (phone compass), the drone read 0–1°.
 - Still to check in flight: how much motor current disturbs the compass (it sits on top of the stack). The flight log will show the heading error against the GPS course.
 
+### Radio layout: one radio for the drone and the car
+
+- Goal: controls as simple as a camera drone. One switch picks FLY or DRIVE, and the radio's screen and voice always say which one is active.
+- **Layout on the RadioMaster Pocket (EdgeTX 2.10):**
+  - SD in = DRIVE. It only switches while the drone is disarmed, and the arm button is locked out while DRIVE is on. After DRIVE, arming needs a fresh press, so the drone can't arm by surprise when I switch back.
+  - SA = arm. SB = flight mode: AUTO (holds place and height), HEIGHT (holds height only) or MANUAL (self-levelling).
+  - SC = you fly / land here / come home.
+  - DRIVE: right stick up/down = throttle (CH9), left stick left/right = steering (CH10). FLY uses the normal sticks on CH1–4.
+  - The car receiver (ER3C-i) now reads CH9 and CH10, with a 1500 µs fail-safe, so the car stops if the link drops.
+- **Problem: the voice callouts kept repeating.** EdgeTX read my old "play track" entries as "repeat every 1 s". I changed each one to play once, and triggered them from 0.5 s pulses, so each change is said one time. In DRIVE the radio stays quiet.
+- **Problem: the 3-position switches passed through the middle.** Going from away to toward you briefly selected the middle position (land). ArduPilot ignores a switch position held for under 0.2 s, and the "landing" voice now waits 0.3 s, so a quick pass through the middle does nothing.
+- Added a status page on the TELE key (Lua script): a big FLY or DRIVE, the flight mode, and ARMED or how to arm.
+- Drove the car with the new layout: forward and back, and steering on the left stick, all correct.
+- Drone side (35 parameters, all read back): flight-mode slots matching SB, LAND and RTL on CH7 and CH8, throttle fail-safe → RTL, a 50 m height fence, RTL at 10 m and 5 m/s, and softer roll/pitch gains for the first hovers.
+
+### A motor burnt on the bench
+
+- **What happened:**
+  - The drone was on USB, props off, disarmed, and I plugged in the flight battery to power the drone's receiver.
+  - Several motors twitched, and the front-right motor spun up fast and smoked. I unplugged the battery.
+- **What the drone recorded:**
+  - No log file was made. ArduPilot only logs after arming, so the drone never armed and never asked any motor to spin.
+  - All four outputs were at "stop" (DShot 0).
+  - The only error was "main loop stuck", which appeared around the moment the battery went in. After a clean restart it didn't come back in 22 minutes.
+- **Damage:** the motor still turns freely by hand, but its coils have black marks, so it's retired. The ESC board shows no marks.
+- **Likely cause (not proven yet):**
+  - When the battery goes in while the flight controller is already running on USB, the ESC starts up into a signal that's already there.
+  - In its first moments, BLHeli_S is still working out which signal type it's getting. Analogue PWM signals have no checksum, so a glitch at that moment can be read as throttle.
+  - The other possibility is a fault in that ESC channel. I will tell the two apart with a multimeter check and a test with the burnt motor unsoldered.
+- **New rule:** on the bench, the battery goes in first and USB second. Every earlier power-up that way (compass calibration) was normal.
+- Spares: buying two motors, so there is always one on the shelf.
+
 ## Next
 
-- Bench setup (props off): radio settings (333 Hz Full, 12 ch Mixed, telemetry off), motor test.
-- Car on channels 9 and 10 with the FLY/DRIVE switch; steering limits and fail-safe 1500 µs on the car outputs.
-- First hovers, AutoTune, MicoVIO position hold, then flying-car hops.
+- Replace the front-right motor and check that ESC channel (multimeter, then a 3-motor power test).
+- Check every switch and stick direction on the drone over USB, then a props-off motor test.
+- First hovers in HEIGHT, then AUTO; AutoTune; MicoVIO for position hold indoors; then flying-car hops.
