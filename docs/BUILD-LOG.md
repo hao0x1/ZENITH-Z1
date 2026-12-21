@@ -157,6 +157,7 @@ What I did, what went wrong, and how I fixed it, in order. The design story and 
 ## 19 December 2026: a fall, a new motor, and an ESC that kept re-arming
 
 - The drone and the car fell down the stairs together. Three printed parts broke, and I reprinted them. Fusion is the master copy, so I export fresh files from it instead of reusing old STL exports.
+  - `print-files/` now matches Fusion v17: the belly dock changed slightly, and the pod cap lost its raised Z, so it prints flat on its back (10.7 mm tall). The parts table and mass chart in the PDF are updated to match.
 - **Problem: the car sagged.** The springs that came with the purple shocks were too soft for the weight on top.
   - I went back to the 30 mm 65Mn springs (1.2 mm wire, much stiffer).
   - They are about 12 mm shorter than the stock ones, so I printed spacer rings (6, 9 and 12 mm) to set the ride height again.
