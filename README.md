@@ -9,7 +9,7 @@ The drone (SpeedyBee Mario 5 DC) slides onto a 3D-printed kit bolted to a stock 
 - take off with the whole buggy hanging underneath;
 - land and drive away.
 
-Pull the two screws and slide the drone off the back, and it flies alone. In both modes a MicoAir MicoVIO camera/ToF sensor holds position without GPS. The flight controller runs a custom ArduPilot 4.7.2 build, and one RadioMaster Pocket drives both the drone and the car.
+Pull the two screws and slide the drone off the back, and it flies alone. In both modes a MicoAir MicoVIO camera/ToF sensor is designed to hold position without GPS. The flight controller runs a custom ArduPilot 4.7.2 build, and one RadioMaster Pocket drives both the drone and the car.
 
 The full write-up is in **[docs/ZENITH-Z1.pdf](docs/ZENITH-Z1.pdf)**. It covers:
 - design iterations, clearance and load checks;
@@ -25,9 +25,10 @@ The full write-up is in **[docs/ZENITH-Z1.pdf](docs/ZENITH-Z1.pdf)**. It covers:
   - first PLA fit check on the real car. The deck didn't go on: the front bridge sits about 2 mm high and the round deck holes left no room for print error. The drone's TPU guards also dragged on the deck. Version 1.1 of the deck, front bridge and drone rail fixes all three (see "First fit on the real car" in the PDF).
   - car electronics in: JX 3-wire servo, ER3C-i receiver bound to the Pocket, purple threaded oil shocks. The car drives.
   - ArduPilot 4.7.2 flashed and bench parameters written; GPS (M10) gets a 3D fix on the bench.
-- **Next:** level and compass calibration, radio setup with the FLY/DRIVE switch, motor test, first hovers, AutoTune, then flying-car hops.
+  - radio set up with one FLY/DRIVE switch; ESC re-arm loop fixed with DShot300; first hovers and gain changes for a very light hover;
+  - first flying-car hops on 21 December: 1.91 kg lifted at about 23 A in hover (see the build log).
+- **Next:** MicoVIO back from repair for position hold near the ground, a compass mast for GPS hold up high, and a lower battery position so the car wheelies less.
 - **Day-by-day record** of what broke and how it got fixed: [docs/BUILD-LOG.md](docs/BUILD-LOG.md).
-- **After first flights:** flight logs and plots will be added.
 
 ## Repository
 
@@ -39,7 +40,7 @@ The full write-up is in **[docs/ZENITH-Z1.pdf](docs/ZENITH-Z1.pdf)**. It covers:
 | `print-files/drone-side/` | Drone rail, belly dock, landing pad, sensor pod and cap, rail fit gauges, preload clips |
 | `firmware/` | Custom ArduPilot Copter 4.7.2 build for the SpeedyBee F405 V4 (visual odometry enabled), the bench parameter file, and two small Python tools: a parameter writer that checks every name against the live FC, and a listen-only MicoVIO health check |
 | `renders/` | CAD renders of the assembly and every printed part |
-| `photos/` | Build photos: the stock car, soldering, the first fit check |
+| `photos/` | Build photos: the stock car, soldering, the first fit check, weighing, the belly dock, the first flying-car hops |
 | `history/` | Earlier versions: the first kit for a WLtoys A959, and the rejected first try on the 144016 |
 
 ## Parts

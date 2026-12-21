@@ -27,6 +27,10 @@ What I did, what went wrong, and how I fixed it, in order. The design story and 
 - Drone soldered: MicoVIO on UART6, GPS on UART3, MTF-02P removed.
 - Car stripped to the chassis: stock receiver/ESC board and 5-wire servo out, Hobbywing QuicRun WP-1625 in, XT30 battery lead.
 
+<p align="center"><img src="../photos/18_stock_chassis_measuring.jpg" width="49%"> <img src="../photos/19_brackets_height_check.jpg" width="49%"></p>
+
+*Left: measuring the stock chassis. Right: checking the bracket heights on the car.*
+
 ## 18 December 2026: car electronics
 
 **New steering servo.** Fitted a 3-wire JX PDI-1181MG in the stock WLtoys servo holder (same spot and screws as the stock servo, screws from under the chassis), with the stock white servo arm and tie rod.
@@ -41,6 +45,10 @@ What I did, what went wrong, and how I fixed it, in order. The design story and 
   - **After about 60 s with no link:** a 20 ms on / 30 ms off flicker. That is ExpressLRS WiFi mode, and in WiFi mode the receiver ignores *Bind*.
   - I had also hit *BLE Joystick* once by mistake, which sits right above *Bind* in the menu.
 - **Fix:** put the receiver into real bind mode (double blink) and press *Bind* before the 60 s WiFi timeout. It bound, and the LED went solid.
+
+<p align="center"><img src="../photos/20_car_receiver.jpg" width="49%"> <img src="../photos/21_steering_servo_and_brackets.jpg" width="49%"></p>
+
+*Left: the ER3C-i car receiver. Right: the new steering servo next to the front brackets.*
 
 **Servo not centred.**
 - With the stick centred and all trims at zero, the front wheels sat about 10–15° to the right.
@@ -89,6 +97,8 @@ What I did, what went wrong, and how I fixed it, in order. The design story and 
   - The RAM-only change was gone, so nothing was changed on the GPS for good.
 - Wrote the bench parameter file (40 changes), every value read back and checked.
 - **Lesson:** anything powered from USB and wired to UART1 or UART3 on an F4 board can stop DFU from working. Future firmware updates go over normal USB through the ArduPilot bootloader, so this only mattered once.
+
+<p align="center"><img src="../photos/22_drone_on_usb_for_ardupilot.jpg" width="60%"></p>
 
 ### Level and compass calibration
 
@@ -140,8 +150,136 @@ What I did, what went wrong, and how I fixed it, in order. The design story and 
 - **New rule:** on the bench, the battery goes in first and USB second. Every earlier power-up that way (compass calibration) was normal.
 - Spares: buying two motors, so there is always one on the shelf.
 
+<p align="center"><img src="../photos/23_burnt_front_right_motor.jpg" width="45%"></p>
+
+*The front-right motor (circled) that burnt on the bench.*
+
+## 19 December 2026: a fall, a new motor, and an ESC that kept re-arming
+
+- The drone and the car fell down the stairs together. Three printed parts broke, and I reprinted them. Fusion is the master copy, so I export fresh files from it instead of reusing old STL exports.
+- **Problem: the car sagged.** The springs that came with the purple shocks were too soft for the weight on top.
+  - I went back to the 30 mm 65Mn springs (1.2 mm wire, much stiffer).
+  - They are about 12 mm shorter than the stock ones, so I printed spacer rings (6, 9 and 12 mm) to set the ride height again.
+- Fitted a new front-right motor. The ESC diode test read the same on all four corners (1.34 V / 0.44 V).
+- **Problem: on battery only, disarmed, all four motors turned slowly, and the ESC played its "signal found, armed" beeps over and over.**
+  - **Cause:** BLHeli_S kept losing or misreading the DShot600 signal and re-arming itself. That is most likely what burnt the motor on the 18th.
+  - **Fix:** DShot300. Now there is one clean arm sequence after power-up, then silence.
+- Props-off motor test: order and direction correct (front-right CCW, back-right CW, back-left CCW, front-left CW).
+- **Problem: with the 8 GB microSD card in, the flight controller took about 2 minutes to boot, and the barometer and compass kept flipping between healthy and unhealthy.** With the card out, everything was normal.
+  - **Cause:** the card was formatted with 4 KB clusters.
+  - **Fix:** FAT32 with 32 KB clusters (`newfs_msdos -F 32 -c 64`). Boot in 14 s, sensors steady, logging healthy.
+- First arm test with props off: all four motors idled evenly at 1100 µs, and the arm switch stopped them at once.
+
+<p align="center"><img src="../photos/24_back_together_after_the_fall.jpg" width="49%"> <img src="../photos/25_spring_spacer_ring.jpg" width="49%"></p>
+
+*Left: putting it back together after the fall. Right: a printed spacer ring under the spring (left shock).*
+
+## 20 December 2026: first hovers
+
+<p align="center"><img src="../photos/26_ready_for_first_hover.jpg" width="60%"></p>
+
+- **Problem: it would not arm** ("mag field 1005, max 875").
+  - **How I found it:** a sphere fit over the compass readings from three logs showed one consistent offset error of about 640 mGauss. The compass had most likely shifted with the new motor and the fall.
+  - **Fix:** recalibrated the compass indoors. It still failed next to the laptop and outside, so I skipped the compass arming check for the first hovers (height hold only), then recalibrated again outdoors.
+- **First 5-minute hover in HEIGHT mode: it bobbed up and down.**
+  - **Cause:** this drone is very light for its motors and hovers at only about 10 % throttle. The default height-control gains assume much more, so they were about 4× too strong, and the throttle pumped at 4.7 Hz.
+  - **Fix:** scaled the vertical gains to the real hover thrust, widened the throttle dead band, and turned on a notch filter at the motor noise (about 190 Hz).
+- **Problem: a slow 1 m bob when flying low (under 1 m).**
+  - **Cause:** the barometer sits uncovered on top of the flight controller. Prop wash changes the air pressure it reads, which looks like a height change, and the height control chases it.
+  - **Fix tried:** open-cell kitchen sponge over the barometer, with black cloth tape on top. (Closed-cell packing foam would not work, because air has to reach the sensor.) It helped in a steady hover, but the barometer still reads wrong at low throttle and at speed (see 21 December).
+- **AutoTune failed** ("Failed to level") during the roll step. The log showed a 16.7 Hz shake in roll: roll D was 2.7× stronger than P at that frequency. I lowered roll D and roll P/I.
+- **Problem: the drone "drifted on purpose" in a hover.**
+  - **How I found it:** in the log, the gyro said the drone turned −94° while the compass moved the heading +95°.
+  - **Cause:** the battery current bends the compass reading by about 52–56 mGauss per amp. The compass is in the GPS puck, which sits right next to the flight controller and ESC.
+  - **Fix for now:** compass off. The heading comes from GPS movement (ArduPilot's GSF estimator). The real fix is a short mast that moves the compass away from the wires.
+- Level calibration on the floor: trim corrected from −0.44° / +0.87° to −0.04° / −0.12°.
+
+<p align="center"><img src="../photos/27_gps_compass_next_to_fc.jpg" width="60%"></p>
+
+*The GPS/compass puck (left) is only a few centimetres from the flight controller and ESC, which carry the battery current.*
+
+## 21 December 2026: field day and the first flying-car hops
+
+### The MicoVIO is faulty
+
+- Indoors, the MicoVIO's height sensor kept stopping after 30–66 s.
+- On USB, the module was running an old app version, 1.0.10 (not the 1.0.13 I installed in November). About 6 s after every power-up it reported "Motion sensor unavailable", sent no position data, and after 30–60 s dropped back into its recovery service.
+- I tried updating to the latest firmware (1.2.0) with the maker's tool. 1.2.0 started once, gave the same error, and the module fell back to 1.0.10.
+- Both firmwares report the same missing motion sensor, so it is most likely a hardware fault (its IMU or the IMU's connection). The seller agreed to repair it, and I am sending it back. Until then: no indoor position hold, and height comes from the barometer.
+
+<p align="center"><img src="../photos/15_belly_dock_fit.jpg" width="40%"></p>
+
+*The belly dock and pod that carry the MicoVIO under the drone.*
+
+### It would not arm at the field
+
+- **Problem:** "PreArm: Duplicate Aux Switch Options".
+- **Cause:** I had set both SC positions (CH7 and CH8) to Land. ArduPilot only runs this check while radio signal is coming in, so my bench check with the radio off never showed it.
+- **Fix:** CH8 set to nothing. Now SC away = fly and SC middle = land.
+- **Lesson:** after every switch change, check all RC options for duplicates with the radio on.
+
+### Two crashes in HEIGHT mode (2600 LiPo, windy)
+
+- Wind about 2 m/s, gusts about 5 m/s.
+- **Problem:** both flights ended on the ground while I thought it was holding height.
+- **How I found it:** I integrated the GPS vertical speed to get the real height and compared it with what the barometer said. In wind and at speed the barometer read 1.5–5.9 m too high, so height hold slowly flew the drone down into the ground while the wind pushed it sideways.
+- The tune itself was fine: rate tracking within 10–25 ms, and no sign of motor damage in the log.
+- **Fix for now:** take-off target raised to 3 m, and HEIGHT mode only when high and slow. The real fix is the MicoVIO's height sensor near the ground.
+
+### Flights on the 5000 mAh Li-ion
+
+- 4 flights. Motors balanced within about 20 µs, vibration low, and calmer wind (it drifted 0.6–1.0 m/s with the sticks centred). Top speed 14 m/s.
+- Flight 1 ended when the arm switch went off at about 3 m: the motors stopped, and it fell. **Lesson:** disarm only on the ground. One prop was damaged, so I replaced all four.
+
+### First flying-car hops
+
+<p align="center"><img src="../photos/12_car_on_scale_0955g.jpg" width="32%"> <img src="../photos/13_drone_on_scale_0990g.jpg" width="32%"> <img src="../photos/14_flying_car_on_scale_1945g.jpg" width="32%"></p>
+
+- Weighed everything first:
+  - car with the cage: 0.955 kg;
+  - drone with the 2600 pack, belly dock and sensor pod: 0.990 kg;
+  - both together: 1.945 kg.
+  - Flying on the car (5000 Li-ion, dock off) it is about 1.91 kg.
+- Car settings:
+  - hover throttle 0.22, about twice the drone's;
+  - roll / pitch / yaw gains raised about 2.4× / 2.9× / 1.5×. That is less than the extra inertia (about 4× in roll and 6× in pitch), so it responds more gently than the bare drone;
+  - a 20° tilt limit;
+  - every flight-mode position set to MANUAL (self-levelling). HEIGHT mode is not safe near the ground until the height sensor is back.
+- 4 hops, 3 to 27 s each, 1–2 m high. **Lifting the car works:** the highest motor output was 1777 of 2000 µs, about 23 A in hover and 51 A at peak.
+
+<p align="center"><img src="../photos/29_car_lift_off.gif" width="70%"></p>
+
+<p align="center"><img src="../photos/16_first_car_hop_a.jpg" width="49%"> <img src="../photos/17_first_car_hop_b.jpg" width="49%"></p>
+
+- **Problem: I had to hold 57 % stick to hover.** The real hover throttle was 0.285, not the 0.22 I had estimated from the drone's own hover, the extra weight and 10 % for the tyres under the props.
+  - Probably more of the downwash hits the car than I allowed for, the pack sags under load, and thrust does not rise in a straight line with throttle.
+  - Next time, hover = 0.285 so half stick hovers.
+- **Why it was hard to fly:** in MANUAL I hold the height by hand, the wind pushed it up to 2.3 m/s, and the heavy combo turns slowly, especially in yaw.
+  - Hop 1 tipped over because I disarmed just before touchdown while it was still drifting.
+  - Hop 2 landed while sliding sideways.
+  - **Lesson:** stop the sideways drift first, touch down, throttle fully down, then disarm.
+- After each hop it refused to arm for a while. Arming checks the raw pack voltage, which right after a hop read 23.2–23.7 V, just under my 23.7 V limit. I am lowering the limit to 22.8 V, still safe for both packs.
+- The motor-noise notch filter sat at about 329 Hz, but on the car the noise is at 240–320 Hz, so I am moving it to 285 Hz.
+
+### Wheelies when driving
+
+- **Problem:** the front lifts when I drive. In the log there were 16 nose-up events of 15–61°, all at 30 % throttle or more, most at 60–100 %.
+  - The worst ones came when I snapped from reverse to forward while the car was still rolling backwards.
+  - Hard braking never tipped it onto its nose. It also rolled over 4 times in fast turns at 4.8–6.8 m/s.
+- **Cause:** the centre of gravity is high, about 97 mm above the ground, because the 430 g battery stands on top of the drone. It also sits behind the middle of the wheelbase (65–80 mm in front of the rear axle on a 183 mm wheelbase).
+- **Plan:** move the 6S pack into the middle.
+  - A tray hangs under the cage deck, and the cage is raised about 15–17 mm (exact number after measuring the gap).
+  - The pack lies flat: the 5000 Li-ion is 75 × 66 × 43 mm, the 2600 LiPo 108 × 35 × 48 mm.
+  - By my calculation this lowers the centre of gravity by about 18 mm and raises the wheelie and roll-over limits by about 25 %. Full-throttle starts can still lift it, so I will still go easy on the throttle.
+  - For drone-only flights the pack goes back on top.
+  - I bought five 20 × 350 mm rubber-backed straps, because the 250 mm kit strap is too short for this pack.
+- Until then, softer throttle on the car channel, and always stop fully before going from reverse to forward.
+
+<p align="center"><img src="../photos/28_flying_car_assembled.jpg" width="70%"></p>
+
 ## Next
 
-- Replace the front-right motor and check that ESC channel (multimeter, then a 3-motor power test).
-- Check every switch and stick direction on the drone over USB, then a props-off motor test.
-- First hovers in HEIGHT, then AUTO; AutoTune; MicoVIO for position hold indoors; then flying-car hops.
+- Get the MicoVIO back from repair. Then indoor position hold, ToF height near the ground, and AutoTune.
+- Put the GPS/compass on a short mast away from the battery leads and recalibrate, so GPS position hold works when flying high.
+- Measure the gap under the deck and the XT60 leads, redesign the cage for the middle battery, and print it.
+- Car settings for the next hops: hover 0.285, arming limit 22.8 V, notch at 285 Hz. Softer throttle ramp on the car channel.
