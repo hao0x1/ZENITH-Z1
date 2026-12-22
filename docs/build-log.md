@@ -10,13 +10,13 @@ The first frame was for a WLtoys A959. After I finished the design the seller re
 
 <p align="center"><img src="../old-versions/a959/on-the-car.png" width="49%" alt="CAD of the first version on the A959"> <img src="../old-versions/a959/legs.png" width="49%" alt="CAD of the landing legs"></p>
 
-*The A959 version, and the landing legs I dropped because they tipped over too easily.*
+*The A959 version, and the landing legs I dropped because they looked unstable.*
 
 On 29 November I updated the MicoVIO, calibrated its gyro and tested it on the desk. I also compiled ArduPilot 4.7.2 for the SpeedyBee F405 V4 with camera positioning turned on, because the standard build leaves it out.
 
 ## 16–17 December: first fit
 
-My first 144016 frame bolted onto the stock rear wing stays. With the print next to the car I could see those stays would snap on a hard landing, so I threw it out. The new one bolts to the shock towers. I drew it from real part files this time, not from photos.
+My first 144016 frame bolted onto the stock rear wing stays. When I looked at it in CAD I could see those stays would snap on a hard landing, so I threw it out. The new one bolts to the shock towers. I drew it from real part files this time, not from photos.
 
 <p align="center"><img src="../photos/01_stock_144016.jpg" width="32%" alt="The 144016 without its body"> <img src="../photos/02_front_tower_test_fit.jpg" width="43%" alt="Front bracket on the shock tower"></p>
 
