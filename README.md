@@ -40,6 +40,10 @@ It first flew with the car on 21 December 2026: four flights, 1 to 2 m high, the
 | Peak current | 51 A |
 | Highest motor output | 78 % |
 
+<p align="center"><img src="photos/29_graph_longest_flight.png" width="70%" alt="Motor output and battery current during the longest flight with the car"></p>
+
+*The longest flight with the car, just under 29 seconds. The motors sit around the middle of their range, and the current stays well under what the battery is rated for.*
+
 ## Problems along the way
 
 - The first frame didn't fit. One bracket sat 2 mm too high and the round holes had no room to adjust, so I changed them to slots.
@@ -55,6 +59,10 @@ It first flew with the car on 21 December 2026: four flights, 1 to 2 m high, the
 </p>
 
 *Checking the bracket holes, the burnt motor, and the compass next to the battery wires.*
+
+<p align="center"><img src="photos/30_graph_compass.png" width="70%" alt="Compass reading against battery current, rising in a straight line"></p>
+
+*Why the compass is off. The more current the battery gives, the more the reading climbs away from the green line, where it should stay.*
 
 The whole story, day by day, is in the [build log](docs/build-log.md). The drawings, wiring and numbers are in the [design notes (PDF)](docs/ZENITH-Z1.pdf).
 
