@@ -1,6 +1,5 @@
-# Step 4 — bench setup, plain drone (ArduPilot Copter 4.7.2, speedybeef4v4 custom build)
-# Applied with: python tools/fc_tool.py apply params/bench.param --write
-# Every name is checked against the live flight controller before anything is written.
+# Where I started: first setup on the bench, props off (ArduPilot Copter 4.7.2).
+# drone.param and car.param are what I fly with now.
 
 # Frame and motors (Betaflight motor order, props-in; DShot600 like Betaflight)
 FRAME_CLASS,1
@@ -16,7 +15,7 @@ OSD1_TXT_RES,1           # HD 50x18
 SERIAL2_PROTOCOL,23      # ELRS receiver
 RSSI_TYPE,3              # link quality from ELRS
 SERIAL3_PROTOCOL,5       # M10 GPS (moved to T3/R3)
-SERIAL6_PROTOCOL,-1      # MicoVIO port, off until Step 6 (stops the GPS driver poking it)
+SERIAL6_PROTOCOL,-1      # MicoVIO port, off for now
 
 # Battery (Li-ion 6S 5000; scaled from my old Betaflight vbat 110 / ibata 400)
 BATT_MONITOR,4
@@ -33,18 +32,18 @@ MOT_BAT_VOLT_MAX,25.2
 MOT_BAT_VOLT_MIN,18.0
 
 # Safety
-FS_THR_ENABLE,3          # radio lost -> land (no GPS return home)
+FS_THR_ENABLE,3          # radio lost -> land
 ARMING_RUDDER,0          # sticks can never arm
-RC5_OPTION,153           # SC on channel 5 = arm/disarm
+RC5_OPTION,153           # channel 5 = arm/disarm
 
-# Flight modes on channel 6: 1 = SA off, 4 = radio's LAND command, 6 = SA on
+# Flight modes on channel 6 (the switches were laid out differently then)
 FLTMODE_CH,6
-FLTMODE1,0               # STABILIZE for first flights (ACRO later)
+FLTMODE1,0               # STABILIZE for first flights
 FLTMODE2,2
 FLTMODE3,2
 FLTMODE4,9               # LAND
 FLTMODE5,2
-FLTMODE6,2               # ALT_HOLD (LOITER after Step 6)
+FLTMODE6,2               # ALT_HOLD
 
 # Starting tune: ArduPilot's initial-parameter formula for 5.1" props, 6S
 INS_GYRO_FILTER,75

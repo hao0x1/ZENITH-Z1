@@ -1,18 +1,13 @@
 #!/usr/bin/env python3
-"""Small ArduPilot helper for the flying-car build (USB, pymavlink).
+"""Back up, load and check ArduPilot settings over USB.
 
-Run with the project venv:
     python tools/fc_tool.py info
-    python tools/fc_tool.py backup            # saves every parameter
-    python tools/fc_tool.py apply FILE.param  # dry run: shows changes only
+    python tools/fc_tool.py backup            # save every parameter
+    python tools/fc_tool.py apply FILE.param  # only show what would change
     python tools/fc_tool.py apply FILE.param --write
 
-Safety rules built in:
-- A backup of all parameters is written before any change.
-- Every name in FILE must already exist on the flight controller; unknown
-  names stop the run, so a renamed/mistyped parameter can never be skipped
-  silently.
-- Every written value is read back and compared.
+It saves a backup before any change, stops if a name doesn't exist on the
+flight controller, and reads every value back afterwards. Needs pymavlink.
 """
 import argparse
 import datetime as dt

@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
-"""Listen-only MicoVIO health check over its USB-C port.
+"""Read the MicoVIO's status and position over its USB-C port.
 
     python tools/micovio_check.py [seconds]
 
-Protocol taken from MicoAir's own MicoAssistant web app (index-Cz03cBRl.js,
-checked 2026-11-29): "MicoLink" frames
+The frame format comes from MicoAir's own web tool, MicoAssistant:
     [0xEF, deviceId, systemId, msgId, seq, len, payload..., sum8]
-with sum8 = sum of every earlier byte & 0xFF.
+sum8 is the sum of all earlier bytes & 0xFF.
 
-This script ONLY sends the app's host heartbeat (msgId 1, once per second,
-same 13 bytes as MicoAssistant's Hx(0)). It never sends CMD frames
-(parameter write, gyro calibration) or the "MVOUP1" firmware-update entry.
+It sends only the heartbeat the web tool sends (once a second), so nothing on
+the sensor is changed. Needs pyserial.
 """
 import struct
 import sys
