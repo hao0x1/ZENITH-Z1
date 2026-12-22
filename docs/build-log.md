@@ -1,219 +1,178 @@
 # Build log
 
-## 5 November: the idea
+## 5–7 November: early designs
 
-I wanted my 5-inch drone to drive as well as fly. I found a printed kit that does this. It was what I had in mind, but I didn't want to buy it, so I set out to make my own attachment for the drone I already had.
+The goal was one vehicle that drives and flies, built around an existing 5-inch drone.
 
-The very first draft had three wheels. I wanted four-wheel drive, so it was dropped the same day.
+| Version | Layout | Why it was dropped |
+|---|---|---|
+| First draft | Three wheels | No four-wheel drive |
+| V2 | Crawler axles, 83 mm between the wheels | Too narrow, would tip over |
+| V3 | WLtoys A959 wheels and suspension, square printed frame | Corners judged too weak for a hard landing |
+| V4 | V3 with braces, car part about 595 g (calculated) | More weight instead of a better load path |
+| V5 | Aluminium rails, removable roof | Servo mount too thin for its screws, front arch cut away for clearance |
+| V6 | Metal arches, 49/51 front/rear balance (calculated) | Grew to 57 custom metal parts by V15 |
 
-**Version 2** sat on small crawler axles. The wheels were only 83 mm apart under a much wider drone, so it would tip over while driving.
+<p align="center"><img src="../old-versions/first-designs/v02-narrow.jpg" width="32%" alt="V2 with the drone on top"> <img src="../old-versions/first-designs/v03-a959-parts.jpg" width="32%" alt="V3"> <img src="../old-versions/first-designs/v04-braces.jpg" width="32%" alt="V4"></p>
 
-**Version 3** used the wheels and suspension of a WLtoys A959, a ready-made RC car. They sit much wider apart. But the frame was all square corners, and I didn't think it would survive a hard landing.
+*V2, V3, V4*
 
-**Version 4** got braces everywhere. The car part came to about 595 g on paper, and stacking more plastic just adds weight. I wanted the frame to spread the force of a landing evenly instead.
+<p align="center"><img src="../old-versions/first-designs/v05-aluminium-rails.jpg" width="49%" alt="V5"> <img src="../old-versions/first-designs/v06-metal-arches.jpg" width="49%" alt="V6"></p>
 
-<p align="center"><img src="../old-versions/first-designs/v02-narrow.jpg" width="32%" alt="Version 2, narrow, with the drone on top"> <img src="../old-versions/first-designs/v03-a959-parts.jpg" width="32%" alt="Version 3, with a square frame"> <img src="../old-versions/first-designs/v04-braces.jpg" width="32%" alt="Version 4, with braces"></p>
+*V5, V6*
 
-*Versions 2, 3 and 4.*
+## 8 November: parts and position sensor
 
-## 6–7 November: adding metal
+Bought separately, the car parts cost more than a complete car, so a stock A959 became the base. The motor bracket went from one screw to two, and the 0.1 mm battery clearance was increased.
 
-**Version 5** had two aluminium rails and a roof that comes off to reach the electronics. I went through it part by part. The servo holder was so thin that it would snap as soon as the screw went in. The front arch also had a hole cut through it to make room for another part.
+The drone's MTF-02P optical-flow sensor gave valid distance data (126 to 357 mm) but zero motion in all 2,147 readings. The likely cause is conformal coating on the lens. A MicoAir MicoVIO, with a camera and an IMU, replaces it.
 
-**Version 6** had metal arches instead. The weight didn't look centred to me, so the next step was a balance check. By calculation it was about 49 % on the front wheels and 51 % on the rear.
+## 9 November: redesign for 3D printing
 
-<p align="center"><img src="../old-versions/first-designs/v05-marked-up.jpg" width="46%" alt="Version 5 with the hole marked in red"> <img src="../old-versions/first-designs/v06-metal-arches.jpg" width="52%" alt="Version 6 with metal arches"></p>
+ZENITH replaces the 57 metal parts of V15 with a printed slide. The drone slides onto the car and two screws lock it.
 
-*The hole I marked on version 5, and version 6.*
+- **Sensor pod.** The 3 mm neck was too thin. The pod is now a separate module that fits on the drone or the car.
+- **Landing gear.** A flat belly pad replaced skids and angled legs, both rejected as unstable.
+- **Tolerances.** 0.35 mm of clearance on each side of the slide and 3.5 mm holes for M3 screws, sized for a 0.4 mm nozzle.
 
-## 8 November: the parts list
+<p align="center"><img src="../old-versions/a959/legs.png" width="49%" alt="CAD of the angled legs"> <img src="../old-versions/a959/landing-pad.png" width="49%" alt="CAD of the belly pad"></p>
 
-Parts take two to three weeks to reach me, so I wanted everything in one order. Bought one by one, the car parts cost more than a whole car. I changed the plan: buy a complete A959 and use what's in it.
+## 10 November: change of car
 
-Two more things needed fixing:
+The A959 order was refunded, so the base became a WLtoys 144016. The drone rail carried over and the car side was redesigned.
 
-- The motor bracket was held by a single screw. It got a second one.
-- The battery had 0.1 mm of room at one end. Real parts are never exactly the size in the listing, so it needed more.
+<p align="center"><img src="../old-versions/a959/on-the-car.png" width="60%" alt="CAD of the slide design on the A959"></p>
 
-### The first position sensor
+*The slide design on the A959*
 
-I also wanted the drone to hold its position indoors. Earlier I had soldered on a MicoAir MTF-02P, an optical-flow sensor that watches the ground to see how the drone moves. I never got it working. Betaflight, the software on the drone at that time, just said `OPTICAL-FLOW: NONE`.
+## 29 November: MicoVIO setup
 
-I moved the drone by hand over a patterned mat and looked at the raw data. The distance changed from 126 to 357 mm, but the motion reading was always zero. I had put conformal coating on the sensor to keep water out, and some got on the tiny lens. That is the most likely cause.
+The MicoVIO got a firmware update and a gyro calibration. Moved by hand, it tracked at heights from 7 to 84 cm.
 
-The next day I ordered a MicoVIO, which uses a camera and a motion sensor instead.
+## 16–17 December: frame and wiring
 
-## 9 November: starting again, simpler
-
-By version 15 the design had 57 custom metal pieces. It was too complicated, so I dropped it before anything was made. The new idea was a slide: the drone slides onto the car, two screws lock it, and every custom part comes off my own 3D printer. That became ZENITH.
-
-A few things changed the same day:
-
-- **Sensor holder.** The neck was only 3 mm thick, so it had to be redone. It also became a separate module, so the sensor can move between the drone and the car.
-- **Landing gear.** First two narrow skids, then four angled legs. The legs looked unstable and likely to break, so it became a flat pad under the belly.
-- **Print error.** A 0.4 mm nozzle never prints the exact size, so the slide and the screw holes got extra room, with small test pieces to print first.
-
-<p align="center"><img src="../old-versions/a959/legs.png" width="49%" alt="CAD of the four landing legs"> <img src="../old-versions/a959/landing-pad.png" width="49%" alt="CAD of the flat landing pad"></p>
-
-*The four legs I dropped, and the flat pad.*
-
-## 10 November: a different car
-
-The A959 order was refunded, so I switched to another RC car, a WLtoys 144016, the same evening. The part on the drone could stay the same. The part on the car had to be designed again.
-
-<p align="center"><img src="../old-versions/a959/on-the-car.png" width="60%" alt="CAD of the slide version on the A959"></p>
-
-*The slide version on the A959.*
-
-## 29 November: the parts arrive
-
-I updated the MicoVIO, moved it around my room by hand to test its tracking, and calibrated its gyro.
-
-The new flight software was ready too, but not on the drone yet: ArduPilot 4.7.2 from ArduPilot's online build tool, with camera positioning turned on. The standard version for this flight controller leaves that out.
-
-## 16–17 December: first fit
-
-The deck I had printed was still the one for the A959. It was too short for the 144016, and the shock towers on this car (the posts that hold the shocks) have no screw holes on top. The drone also slid on far too loosely, so the gap on each side of the slide went from 0.35 to 0.15 mm.
-
-The first frame for the 144016 bolted onto the stock rear wing stays. In CAD it looked like it would break apart on a hard landing, so I threw it out. The new one bolts to the shock towers through the screw holes they already have. It is based on 3D files of the real car parts, not on photos like the first one.
+The 144016 has no screw holes on top of its shock towers, so the A959 deck didn't fit. The first 144016 frame, on the rear wing stays, was dropped in CAD as too weak for a hard landing. The final frame uses the screw holes already in the shock towers and is based on 3D files of the gearbox and front tower.
 
 <p align="center"><img src="../photos/01_stock_144016.jpg" width="32%" alt="The 144016 without its body"> <img src="../photos/02_front_tower_test_fit.jpg" width="43%" alt="Front bracket on the shock tower"></p>
 
-It still didn't fit. The front bridge sat about 2 mm too high, the round holes in the deck left no room for print error, and the drone's TPU guards dragged on the deck.
+| Test fit | Change |
+|---|---|
+| Front bridge 2 mm too high | Lowered 2.5 mm, thin shims for adjustment |
+| Round deck holes left no room for print error | Slots with 3 mm of travel each way |
+| Drone's TPU guards dragged on the deck | Drone rail 4 mm taller |
+| Slide too loose | Clearance cut from 0.35 to 0.15 mm per side |
 
 <p align="center"><img src="../photos/09_bracket_hole_check.jpg" width="49%" alt="Hole spacing against a ruler"> <img src="../photos/10_bracket_height_check.jpg" width="49%" alt="Bracket height against a ruler"></p>
 
-*Checking hole spacing and bracket height against a ruler.*
-
-I changed every deck hole to a slot with 3 mm of movement each way, lowered the bridge by 2.5 mm, added thin shims, and made the drone rail 4 mm taller. That version went together.
-
-I also soldered the drone (old flow sensor off, MicoVIO on UART6, GPS on UART3) and stripped the car: stock receiver board and 5-wire servo out, Hobbywing QuicRun WP-1625 in. The car battery now plugs in with an XT60.
+On the drone, the MicoVIO went to UART6 and the GPS to UART3. On the car, a Hobbywing QuicRun WP-1625 replaced the stock receiver and ESC board, with an XT60 battery plug.
 
 <p align="center"><img src="../photos/04_drone_wiring.jpg" width="49%" alt="The drone opened up for soldering"> <img src="../photos/05_fc_solder_joints.jpg" width="49%" alt="Solder joints on the flight controller"></p>
 
-*The drone opened up for soldering, and the flight controller up close.*
+## 18 December: car electronics and ArduPilot
 
-## 18 December: the car drives
+### Steering and receiver
 
-A 3-wire JX PDI-1181MG servo went into the stock servo holder, with the stock arm and tie rod.
+A 3-wire JX PDI-1181MG servo fits the stock servo holder, arm and tie rod. Refitting the arm on a centred servo removed a 10 to 15° steering offset. Aluminium oil shocks replaced the stock ones, and the car made its first drive.
 
-The car receiver (RadioMaster ER3C-i) wouldn't bind to my Pocket. I filmed its LED at 60 fps and went through the frames. At power-on it blinked slowly, 0.5 s on and 0.5 s off, which means it is looking for its old radio. After 60 s it flickered fast, which means WiFi mode, and in WiFi mode it ignores Bind. So I put it in real bind mode (a quick double blink) and pressed Bind before the 60 s were up. It connected right away.
+The RadioMaster ER3C-i receiver wouldn't bind. It started up with an old binding and switched to WiFi after 60 s, where it ignores bind requests. Forcing bind mode within the first 60 s fixed it.
 
 <p align="center"><img src="../photos/20_car_receiver.jpg" width="49%" alt="The car receiver"> <img src="../photos/21_steering_servo_and_brackets.jpg" width="49%" alt="The steering servo and the front brackets"></p>
 
-*The car receiver, and the new steering servo next to the front brackets.*
-
-The front wheels sat 10 to 15° to the right with the stick centred, because the servo arm was a few teeth off. I took the arm off, powered the servo so it centred itself, and put it back with the wheels straight.
-
-I swapped the four stock shocks for purple aluminium oil shocks, and the car did its first drive on the floor.
-
 ### Flashing ArduPilot
 
-I saved the full Betaflight config first, in case I wanted to go back.
+The firmware is ArduPilot 4.7.2 with camera positioning turned on, which the standard build for the F405 V4 leaves out.
 
-The Mac couldn't see the flight controller in bootloader mode, even though the same cable worked fine in Betaflight. The macOS log showed the board being detected and then never answering.
-
-What had changed was the GPS, soldered to UART3 the day before. It gets power from USB, so it starts sending data as soon as the cable goes in. The STM32's bootloader listens on UART3 as well as USB, so it was hearing the GPS and ignoring the Mac.
-
-I didn't want to unsolder it. I opened a serial passthrough to the GPS, sent it one UBX command to stop its output, and reset the flight controller without cutting power to the GPS. "STM32 BOOTLOADER" showed up straight away. Flashing took about 2 minutes, and ArduPilot then found the GPS by itself and got a fix on 12 satellites.
+The flight controller didn't show up on USB in bootloader mode. The STM32 bootloader listens on UART3 as well as USB, and the GPS on UART3 starts sending as soon as USB powers it, so the bootloader answered the GPS instead of the computer. The fix was one UBX command over serial passthrough to silence the GPS, then a reset without cutting its power. Flashing took 2 minutes, and the GPS got a fix on 12 satellites.
 
 <p align="center"><img src="../photos/22_drone_on_usb_for_ardupilot.jpg" width="60%" alt="The drone on USB for flashing"></p>
 
 ### Compass calibration
 
-The calibration in QGroundControl kept failing. My USB cable is 1 m long, so the drone was always turning next to the laptop and its magnets. A small script now starts the calibration with a 15 s delay, so I could unplug the cable and let the flight controller do it on battery while the laptop read out the steps. The first try didn't have enough turns. The second worked, and north was within 1° of my phone.
+Calibration over a 1 m USB cable kept failing, most likely because of the magnets in the laptop. A script now starts it with a 15 s delay, so it runs on battery away from the laptop. North matched a phone compass within 1°.
 
 ### Radio
 
-I wanted one radio for both, as simple as a camera drone. SD picks FLY or DRIVE, SA arms, SB picks the flight mode. The radio only goes into DRIVE when the drone is disarmed, and it can't arm while in DRIVE. The car uses channels 9 and 10, and stops if the signal drops.
+One RadioMaster Pocket controls both. SD selects FLY or DRIVE, SA arms, SB sets the flight mode. DRIVE only engages while the drone is disarmed, and arming is blocked in DRIVE. The car uses channels 9 and 10 and stops if the signal drops. Each voice callout runs on a 0.5 s pulse, which stops EdgeTX from repeating it.
 
-The voice callouts repeated over and over at first, because EdgeTX read my "play once" entries as "repeat every second". Now a 0.5 s pulse triggers each one.
+### Motor failure
 
-### A burnt motor
+The front-right motor burnt when the flight battery was connected. The drone was disarmed and all four outputs were at stop, which ruled out a throttle command from the flight controller.
 
-The drone was on USB with the props off, disarmed. When I plugged in the flight battery a few motors twitched, then the front-right one spun up and smoked.
+<p align="center"><img src="../photos/23_burnt_front_right_motor.jpg" width="42%" alt="The burnt motor"></p>
 
-ArduPilot had never armed and all four outputs were at stop, so the command didn't come from the flight controller. The motor coils had black marks, so I retired it.
+## 19 December: ESC, springs and SD card
 
-<p align="center"><img src="../photos/23_burnt_front_right_motor.jpg" width="42%" alt="The burnt motor, circled in red"></p>
+**ESC.** With a new motor in, all four motors turned slowly while disarmed. The ESC was losing the DShot600 signal and re-arming in a loop, which most likely burnt the motor. DShot300 fixed it.
 
-## 19 December: springs, a new motor and the ESC
+**Springs.** The shocks sagged under the drone. The stiffer 1.2 mm springs were about 12 mm too short, so printed rings of 6, 9 and 12 mm fill the gap.
 
-Three printed parts broke in a fall, so I exported them again from Fusion and reprinted them.
+**SD card.** Startup took 2 minutes with an 8 GB card, and the barometer and compass dropped out. Reformatting from 4 KB to 32 KB clusters brought it down to 14 s.
 
-The car sagged under the drone because the springs on the purple shocks were too soft. I had stiffer 1.2 mm springs, but they were about 12 mm too short. I printed spacer rings (6, 9 and 12 mm) that sit between the collar and the spring. The car drove and flew on them two days later.
+**Frame.** Three printed parts broke in a fall and were reprinted.
 
-<p align="center"><img src="../photos/24_back_together_after_the_fall.jpg" width="49%" alt="The car going back together"> <img src="../photos/25_spring_spacer_ring.jpg" width="49%" alt="Printed spacer ring on a shock"></p>
-
-*Putting it back together, and a spacer ring under the spring (left shock).*
-
-With the new motor in, all four motors turned slowly while disarmed and the ESC kept playing its "armed" beeps. It was losing the DShot600 signal and arming itself again and again, which is most likely what burnt the motor. I changed to DShot300. Now it arms once and stays quiet.
-
-The flight controller also took 2 minutes to start with my 8 GB microSD card in, and the barometer and compass kept dropping out. The card was formatted with 4 KB clusters. With 32 KB clusters it starts in 14 s.
+<p align="center"><img src="../photos/24_back_together_after_the_fall.jpg" width="49%" alt="The car during reassembly"> <img src="../photos/25_spring_spacer_ring.jpg" width="49%" alt="Printed spacer ring on a shock"></p>
 
 ## 20 December: first hovers
 
 <p align="center"><img src="../photos/26_ready_for_first_hover.jpg" width="60%" alt="The drone before its first hover"></p>
 
-It wouldn't arm at first because the compass had shifted. I skipped that check for the first hovers and recalibrated outside later.
+The first long hover lasted about 4 minutes.
 
-In the first long hover, about 4 minutes, it kept bobbing up and down. This drone is so light for its motors that it hovers at about 10 % throttle, and the default height gains were about 4 times too strong. I scaled them down and added a notch filter for the motor noise at about 190 Hz.
-
-Below 1 m it still moved up and down slowly. The barometer sits open on top of the flight controller and the prop wash changes its reading. A piece of kitchen sponge with cloth tape over it helped in a steady hover.
-
-AutoTune failed in roll with a 16.7 Hz shake, because roll D was too high, so I lowered it.
-
-Then the drone kept slowly turning in a hover. In the log the gyro said it turned −94° while the compass said +95°. Battery current was bending the compass reading by more than 50 mGauss per amp, because the GPS puck sits right beside the flight controller and ESC. I turned the compass off, and the heading now comes from GPS movement.
+| Problem | Cause | Fix |
+|---|---|---|
+| Bobbing in a hover | Hover throttle of about 10 %, default height gains about 4 times too high | Lower gains |
+| Vibration in the gyro | Motor noise at about 190 Hz | Notch filter |
+| Slow bobbing below 1 m | Prop wash on the open barometer | Foam cover (partial fix) |
+| AutoTune failed, 16.7 Hz roll shake | Roll D too high | Lower roll D |
+| Slow turn in a hover | Compass a few centimetres from the battery wires, shifted by more than 50 mG per amp | Compass off, heading from GPS |
 
 <p align="center"><img src="../photos/27_gps_compass_next_to_fc.jpg" width="60%" alt="GPS and compass next to the flight controller"></p>
 
-*The GPS and compass (left), a few centimetres from the wires that carry the battery current.*
+## 21 December: first flights with the car
 
-## 21 December: it flies with the car
+### Drone alone
 
-### Before the car
+The MicoVIO reported "Motion sensor unavailable" about 6 s after every start, on two firmware versions. It is going back for repair.
 
-The MicoVIO stopped working. It reported "Motion sensor unavailable" about 6 s after every start, on two different firmware versions, so it is most likely the hardware. The seller agreed to repair it.
-
-At the field the drone wouldn't arm: "Duplicate Aux Switch Options". I had set two switch channels to Land. ArduPilot only checks that with the radio on, so I hadn't seen it on the bench.
-
-With a 2600 mAh pack, in gusts of about 5 m/s, it flew into the ground twice while holding height. I worked out the real height from the GPS climb speed and compared it with the barometer. In the wind the barometer read 1.5 to 5.9 m too high, so the drone was slowly coming down while it thought it was level.
-
-Then four flights on the 5000 mAh pack, in calmer wind. The fastest reached 14 m/s. The first one ended when the motors were switched off at about 2 m and it fell, so I put on new props.
+In gusts of about 5 m/s the drone flew into the ground twice in height hold. The barometer read 1.5 to 5.9 m above the height calculated from GPS, so the drone came down while its own height estimate stayed level. Four flights followed on the 5000 mAh pack in calmer wind, the fastest at 14 m/s.
 
 ### With the car
 
-<p align="center"><img src="../photos/12_car_on_scale_0955g.jpg" width="32%" alt="Car, 0.955 kg"> <img src="../photos/13_drone_on_scale_0990g.jpg" width="32%" alt="Drone, 0.990 kg"> <img src="../photos/14_both_on_scale_1945g.jpg" width="32%" alt="Both, 1.945 kg"></p>
-
-I weighed everything first: car 0.955 kg, drone 0.990 kg, both 1.945 kg. With the bigger battery and without the belly dock it flies at about 1.91 kg. I raised the roll, pitch and yaw gains for the extra weight and limited the tilt to 20°.
-
 <p align="center"><img src="../photos/liftoff.webp" width="80%" alt="Lifting off with the car"></p>
 
-It lifted the car. Four flights, 3 to 27 s, up to about 2 m high, about 23 A in a hover and 51 A at the peak. The hardest-working motor reached 1777 of 2000 µs.
+| | |
+|---|---|
+| Car | 0.955 kg |
+| Drone, 2600 mAh pack | 0.990 kg |
+| Flight weight, 5000 mAh pack, no belly dock | about 1.91 kg |
+| Flights | 4, from 3 to 27 s |
+| Height | up to about 2 m |
+| Hover current | about 23 A |
+| Peak current | 51 A |
+| Highest motor output | 78 % (1777 µs) |
+| Hover throttle | 0.285, against 0.22 predicted |
 
-I had to hold the stick at 57 % to hover. The real hover throttle was 0.285 and I had guessed 0.22, probably because more of the prop wash hits the car than I allowed for. The wind also pushed it sideways at up to 2.3 m/s, and it turns slowly with all that weight. On the first landing it was still sliding sideways when the motors went off, and it tipped over.
+<p align="center"><img src="../photos/12_car_on_scale_0955g.jpg" width="32%" alt="Car, 0.955 kg"> <img src="../photos/13_drone_on_scale_0990g.jpg" width="32%" alt="Drone, 0.990 kg"> <img src="../photos/14_both_on_scale_1945g.jpg" width="32%" alt="Both, 1.945 kg"></p>
 
-### Wheelies
+Roll, pitch and yaw gains went up for the extra weight, and tilt was limited to 20°. The higher hover throttle probably comes from prop wash hitting the car. Wind drift reached 2.3 m/s and yaw is slow at this weight. On the first landing the motors went off while it was still sliding sideways, and it tipped over.
+
+### Driving with the drone on top
 
 <p align="center"><img src="../photos/drive.webp" width="80%" alt="Driving with the drone on top"></p>
 
-Driving with the drone on top, the front wheels lift. In the log the nose came up about 15 times, once to 61°. The worst were from going straight from reverse to forward. It also rolled over 3 times in fast turns.
-
-The 430 g battery stands on top of the drone, which puts the centre of gravity about 97 mm above the ground.
+Hard acceleration lifts the front wheels: about 15 times in the log, up to 61°, worst from reverse straight to forward. The car also rolled over 3 times in fast turns. The 430 g battery on top of the drone puts the centre of gravity about 97 mm above the ground.
 
 <p align="center"><img src="../photos/19_in_the_air.jpg" width="70%" alt="In the air, with the battery on top of the drone"></p>
 
-## 22 December: a battery tray in the middle
+## 22 December: battery tray
 
-Next, the battery moves into a tray that hangs under the deck, so it lies flat between the wheels. By my calculation the centre of gravity drops about 18 mm, and it takes about 25 % more to tip it.
+The battery moves from the top of the drone to a tray under the deck. By calculation this lowers the centre of gravity by about 18 mm and raises the tipping limit by about 25 %. The frame goes up 16 mm, and only the three brackets change.
 
 <p align="center"><img src="../cad/renders/car-kit.png" width="70%" alt="CAD of the frame with the battery tray"></p>
 
-To make room, the whole frame goes up 16 mm. Only the three brackets change; the deck, rail and drone parts stay the same.
+- **Material.** ABS, because the tray sits 3.6 mm above the motor heatsink and PETG-CF would soften there.
+- **ESC.** Moved from a side shelf to low in the chassis, clear of the front tyre at full lock.
+- **Battery access.** One side is almost open, so the battery slides out with the deck on.
+- **Rear strap.** Moved 11 mm forward, clear of the heatsink.
 
-- The tray is 3.6 mm above the motor heatsink, so I will print it in ABS. PETG-CF would go soft there.
-- The first version had a shelf on the side for the ESC. It came too close to the front tyre at full lock, so the ESC now sits low in the chassis.
-- A rim around the floor makes it stiffer, but it trapped the battery under the deck. I left one side almost open so the battery slides out sideways.
-- The rear strap ran right over the heatsink, so it moved 11 mm forward.
-
-The files are in [`stl/battery-tray`](../stl/battery-tray). I haven't printed it yet.
+Next step: print and test it. Files are in [`stl/battery-tray`](../stl/battery-tray).
