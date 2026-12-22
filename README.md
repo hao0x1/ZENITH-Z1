@@ -6,7 +6,7 @@ A 5-inch drone and a 1/14 RC car that drive and fly as one. Two screws and they 
 
 I took a SpeedyBee Mario 5 drone and a WLtoys 144016 buggy and designed a 3D-printed frame that joins them. The drone slides into a channel on top of the car. Together they drive, take off and land, and without the car the drone flies by itself. One radio controls both.
 
-It first flew with the car on 21 December 2026: four flights, 1 to 2 m high, the longest 27 seconds.
+It first flew with the car on 21 December 2026: four flights, up to about 2 m high, the longest 27 seconds.
 
 <p align="center">
 <img src="photos/19_in_the_air.jpg" width="49%" alt="In the air with the car">
@@ -42,7 +42,7 @@ It first flew with the car on 21 December 2026: four flights, 1 to 2 m high, the
 
 <p align="center"><img src="photos/29_graph_longest_flight.png" width="70%" alt="Motor output and battery current during the longest flight with the car"></p>
 
-*The longest flight with the car, 27 seconds in the air. The graph runs on until the motors stop. The motors sit around the middle of their range, and the current stays well under what the battery is rated for.*
+*The longest flight with the car, 27 seconds in the air. The motors sit around the middle of their range, and the current stays well under what the battery is rated for.*
 
 ## Problems along the way
 

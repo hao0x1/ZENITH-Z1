@@ -96,7 +96,7 @@ The flight controller also took 2 minutes to start with my 8 GB microSD card in,
 
 It wouldn't arm at first because the compass had shifted. I skipped that check for the first hovers and recalibrated outside later.
 
-In the first 5-minute hover it kept bobbing up and down. This drone is so light for its motors that it hovers at about 10 % throttle, and the default height gains were about 4 times too strong. I scaled them down and added a notch filter for the motor noise at about 190 Hz.
+In the first long hover, about 4 minutes, it kept bobbing up and down. This drone is so light for its motors that it hovers at about 10 % throttle, and the default height gains were about 4 times too strong. I scaled them down and added a notch filter for the motor noise at about 190 Hz.
 
 Below 1 m it still moved up and down slowly. The barometer sits open on top of the flight controller and the prop wash changes its reading. A piece of kitchen sponge with cloth tape over it helped in a steady hover.
 
@@ -118,7 +118,7 @@ At the field the drone wouldn't arm: "Duplicate Aux Switch Options". I had set t
 
 With a 2600 mAh pack, in gusts of about 5 m/s, it flew into the ground twice while holding height. I worked out the real height from the GPS climb speed and compared it with the barometer. In the wind the barometer read 1.5 to 5.9 m too high, so the drone was slowly coming down while it thought it was level.
 
-Then four flights on the 5000 mAh pack, in calmer wind. The fastest reached 14 m/s. The first one ended when the motors were switched off at about 3 m and it fell, so I put on new props.
+Then four flights on the 5000 mAh pack, in calmer wind. The fastest reached 14 m/s. The first one ended when the motors were switched off at about 2 m and it fell, so I put on new props.
 
 ### With the car
 
@@ -128,7 +128,7 @@ I weighed everything first: car 0.955 kg, drone 0.990 kg, both 1.945 kg. With th
 
 <p align="center"><img src="../photos/liftoff.webp" width="80%" alt="Lifting off with the car"></p>
 
-It lifted the car. Four flights, 3 to 27 s, 1 to 2 m high, about 23 A in a hover and 51 A at the peak. The hardest-working motor reached 1777 of 2000 µs.
+It lifted the car. Four flights, 3 to 27 s, up to about 2 m high, about 23 A in a hover and 51 A at the peak. The hardest-working motor reached 1777 of 2000 µs.
 
 I had to hold the stick at 57 % to hover. The real hover throttle was 0.285 and I had guessed 0.22, probably because more of the prop wash hits the car than I allowed for. The wind also pushed it sideways at up to 2.3 m/s, and it turns slowly with all that weight. On the first landing it was still sliding sideways when the motors went off, and it tipped over.
 
@@ -136,7 +136,7 @@ I had to hold the stick at 57 % to hover. The real hover throttle was 0.285 and 
 
 <p align="center"><img src="../photos/drive.webp" width="80%" alt="Driving with the drone on top"></p>
 
-Driving with the drone on top, the front wheels lift. The log shows 16 times where the nose came up 15 to 61°, all at 30 % throttle or more. The worst were from going straight from reverse to forward. It also rolled over 4 times in fast turns.
+Driving with the drone on top, the front wheels lift. In the log the nose came up about 15 times, once to 61°. The worst were from going straight from reverse to forward. It also rolled over 3 times in fast turns.
 
 The 430 g battery stands on top of the drone, which puts the centre of gravity about 97 mm above the ground.
 
