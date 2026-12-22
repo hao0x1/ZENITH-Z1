@@ -58,7 +58,7 @@ These notes cover the design. What happened day by day is in the build log.
 
 My first idea was a CNC aluminium frame with a new gearbox. It would have taken months to make and been hard to fix after a bad landing. So I made everything printable, with a limit of 150\,g for the car side and no drilling into the car.
 
-The first printed frame was for a WLtoys A959. The seller refunded that car after I finished the design, and I moved to a 144016 I already had. I couldn't find a full model of it, so I looked up its spare-part numbers. It uses the gearbox of the 144001 and the shock towers of the 124008, and models of the gearbox and the front tower exist. I built the rest around those in Fusion 360.
+The first printed frame was for a WLtoys A959. That order was refunded after the design was finished, so I bought a 144016 the same evening. I couldn't find a full model of it, so I looked up its spare-part numbers. It uses the gearbox of the 144001 and the shock towers of the 124008, and models of the gearbox and the front tower exist. The rest is modelled around those in Fusion 360.
 
 The frame has three brackets, a deck and a tail dock:
 
@@ -78,9 +78,9 @@ The frame has three brackets, a deck and a tail dock:
 
 M3 nuts slide into pockets from the side, so there are no inserts to melt in.
 
-\textbf{Rail gap.} The first rail had a gap of 0.35\,mm on each side and rattled. I printed three short test pieces with 0.10, 0.15 and 0.20\,mm and kept 0.15\,mm.
+\textbf{Rail gap.} The first rail had a gap of 0.35\,mm on each side and rattled. It is now 0.15\,mm, and there are three short test pieces with 0.10, 0.15 and 0.20\,mm to check the fit on a printer first.
 
-\textbf{Strength.} I wrote a script that takes the cross-sections from the STL files and works out the stress for landings, rollovers and crashes. The highest was 31\,\% of the limit I set for PETG-CF, in repeated 5\,$g$ landings. In a crash the car's own small screws give up first, at about 13\,$g$ (Fig.~\ref{fig:loads}). These numbers are for the frame that flew, not for the taller brackets of the battery tray.
+\textbf{Strength.} A script takes the cross-sections from the STL files and works out the stress for landings, rollovers and crashes. The highest was 31\,\% of the limit I set for PETG-CF, in repeated 5\,$g$ landings. In a crash the car's own small screws give up first, at about 13\,$g$ (Fig.~\ref{fig:loads}). These numbers are for the frame that flew, not for the taller brackets of the battery tray.
 
 \begin{figure}[H]
   \centering
@@ -99,11 +99,11 @@ M3 nuts slide into pockets from the side, so there are no inserts to melt in.
   \caption{Front bracket on the car, checking the hole spacing, and the marks from the TPU guards.}
 \end{figure}
 
-\textbf{Landing without the car.} The MicoVIO hangs under the drone when it flies alone, so it needs something to land on. Skids and swept legs both tipped over too easily. A flat pad under the belly dock leans to 38$^\circ$ before it tips, and no part of it sits under the propellers.
+\textbf{Landing without the car.} The MicoVIO hangs under the drone when it flies alone, so it needs something to land on. Skids and swept legs both looked unstable. A flat pad under the belly dock leans to 38$^\circ$ before it tips, and no part of it sits under the propellers.
 
 \section{Electronics}
 
-\textbf{ArduPilot.} The drone came with Betaflight, which can't use a camera position sensor. ArduPilot can, but its standard build for the F405 V4 leaves that part out to fit in 1\,MB. I compiled my own with it turned on, and 95\,kB is still free.
+\textbf{ArduPilot.} The drone ran Betaflight before, which can't use a camera position sensor. ArduPilot can, but its standard build for the F405 V4 leaves that part out to fit in 1\,MB. I used ArduPilot's online build tool to make one with it turned on, and 95\,kB is still free.
 
 \textbf{Which port.} The MicoVIO sends data at 921\,600 baud. On this board UART6 has DMA and UART3 doesn't, so the MicoVIO went on UART6 and the GPS moved to UART3.
 
@@ -121,7 +121,7 @@ M3 nuts slide into pockets from the side, so there are no inserts to melt in.
   \caption{Car wiring.}
 \end{figure}
 
-\textbf{The sensor before the MicoVIO.} I first tried an MTF-02P optical-flow sensor. Betaflight showed no motion, so I read its raw data for 45 seconds while moving the drone over a patterned mat (Fig.~\ref{fig:mtf}). The data came through without errors and the distance followed my hand, but all 2\,147 motion readings were zero. Most likely some of the conformal coating I brushed on the board had reached its lens.
+\textbf{The sensor before the MicoVIO.} I first tried an MTF-02P optical-flow sensor. Betaflight showed no motion, so I read its raw data for 45 seconds while moving the drone over a patterned mat (Fig.~\ref{fig:mtf}). The data came through without errors and the distance followed the height of the drone, but all 2\,147 motion readings were zero. I had put conformal coating on the sensor to keep water out and some got on the lens, which is the most likely cause.
 
 \begin{figure}[H]
   \centering

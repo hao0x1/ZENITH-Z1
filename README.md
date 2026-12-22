@@ -23,7 +23,7 @@ It first flew with the car on 21 December 2026: four flights, up to about 2 m hi
 
 - **Frame.** Three printed brackets bolt to the car's own screw holes and hold a deck with a dovetail channel. The drone has the matching rail underneath. Nothing on the car is drilled.
 - **One radio.** A RadioMaster Pocket controls both. One switch picks FLY or DRIVE, and the motors can't be armed in DRIVE.
-- **Flight controller.** ArduPilot 4.7.2 on a SpeedyBee F405 V4. The standard build for this board can't use a camera sensor to hold its position, so I compiled my own.
+- **Flight controller.** ArduPilot 4.7.2 on a SpeedyBee F405 V4. The standard build for this board can't use a camera sensor to hold its position, so this is a custom build with that turned on.
 - **Car electronics.** Hobbywing QuicRun WP-1625 ESC, JX PDI-1181MG servo and a RadioMaster ER3C-i receiver in place of the stock board.
 
 <p align="center">
@@ -46,6 +46,7 @@ It first flew with the car on 21 December 2026: four flights, up to about 2 m hi
 
 ## Problems along the way
 
+- The early designs grew to 57 custom metal pieces. I dropped them for a slide that my own 3D printer can make.
 - The first frame didn't fit. One bracket sat 2 mm too high and the round holes had no room to adjust, so I changed them to slots.
 - The flight controller wouldn't take new firmware. The GPS started sending data at power-on and kept the bootloader busy, so I silenced it with one command and flashed.
 - One motor burnt on the bench, most likely because the ESC kept losing the DShot600 motor signal. Changing to DShot300 stopped that.
@@ -73,7 +74,7 @@ The whole story, day by day, is in the [build log](docs/build-log.md). The drawi
 - [`firmware/`](firmware) – my ArduPilot build, the settings I fly with, and two Python tools
 - [`docs/`](docs) – build log and design notes
 - [`photos/`](photos)
-- [`old-versions/`](old-versions) – the first kit for a different car, and a frame I threw out
+- [`old-versions/`](old-versions) – the first designs, the kit for a different car, and a frame I threw out
 
 The car parts print without supports and use plain M3 nuts. Print settings and screws are in the design notes.
 
@@ -86,6 +87,6 @@ The car parts print without supports and use plain M3 nuts. Print settings and s
 
 ## Credits
 
-The Mario 5 scan in the CAD is by PrintedForFun (CC BY-NC). Parts of the car model come from ETechLabs (gearbox, CC BY) and Alexandre M. (front shock tower, CC BY-NC). The A959 car in the old pictures is a model by Filip Johansson ([GrabCAD](https://grabcad.com/library/wltoys-a959-vortex-1)). The firmware is [ArduPilot](https://ardupilot.org) (GPL-3.0). My files are CC BY-NC and the code is MIT, see [LICENSE](LICENSE.md).
+The Mario 5 scan in the CAD is by PrintedForFun (CC BY-NC). Parts of the car model come from ETechLabs (gearbox, CC BY) and Alexandre M. (front shock tower, CC BY-NC). The A959 car in the old pictures is a model by Filip Johansson ([GrabCAD](https://grabcad.com/library/wltoys-a959-vortex-1)), and the small axles in version 2 are from an SCX24 model by bmc3d ([Cults](https://cults3d.com/en/3d-model/gadget/scx24-mockup)). The firmware is [ArduPilot](https://ardupilot.org) (GPL-3.0). My files are CC BY-NC and the code is MIT, see [LICENSE](LICENSE.md).
 
 Zhihao Wu, 2026

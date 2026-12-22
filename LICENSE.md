@@ -6,8 +6,10 @@ Copyright (c) 2026 Zhihao Wu
 [Creative Commons Attribution-NonCommercial 4.0 International License](https://creativecommons.org/licenses/by-nc/4.0/).
 The CAD also contains models by other people, which keep their own licenses: the
 SpeedyBee Mario 5 scan by PrintedForFun (CC BY-NC), the WLtoys gearbox housing 1254 by ETechLabs (CC BY)
-and the 2711 front tower by Alexandre M. (CC BY-NC). The A959 car in `old-versions/a959/on-the-car.png` is a
-model by Filip Johansson on [GrabCAD](https://grabcad.com/library/wltoys-a959-vortex-1).
+and the 2711 front tower by Alexandre M. (CC BY-NC). The A959 car in the pictures in
+`old-versions/` is a model by Filip Johansson on [GrabCAD](https://grabcad.com/library/wltoys-a959-vortex-1), and the
+small axles in `old-versions/first-designs/v02-narrow.jpg` are from an SCX24 model by bmc3d on
+[Cults](https://cults3d.com/en/3d-model/gadget/scx24-mockup).
 
 **Code** (`firmware/tools/`, `docs/latex/figures/plots/scripts/`) is under the MIT License:
 
