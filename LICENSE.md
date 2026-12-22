@@ -2,14 +2,14 @@
 
 Copyright (c) 2026 Zhihao Wu
 
-**Design files, documentation, renders and photos** (`cad/`, `print-files/`, `docs/`, `renders/`,
-`photos/`, `history/`) are licensed under the
+**Design files, documents and photos** (`cad/`, `stl/`, `docs/`, `photos/`, `old-versions/`) are under the
 [Creative Commons Attribution-NonCommercial 4.0 International License](https://creativecommons.org/licenses/by-nc/4.0/).
-The full CAD and the renders include third-party reference models, which keep their own licenses: the
+The CAD also contains models by other people, which keep their own licenses: the
 SpeedyBee Mario 5 scan by PrintedForFun (CC BY-NC), the WLtoys gearbox housing 1254 by ETechLabs (CC BY)
-and the 2711 front tower by Alexandre M. (CC BY-NC).
+and the 2711 front tower by Alexandre M. (CC BY-NC). The A959 car in `old-versions/a959/on-the-car.png` is a
+model by Filip Johansson on [GrabCAD](https://grabcad.com/library/wltoys-a959-vortex-1).
 
-**Code** (`firmware/tools/`, `docs/figures/plots/scripts/`) is under the MIT License:
+**Code** (`firmware/tools/`, `docs/latex/figures/plots/scripts/`) is under the MIT License:
 
 > Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
 > associated documentation files (the "Software"), to deal in the Software without restriction, including
@@ -28,4 +28,5 @@ and the 2711 front tower by Alexandre M. (CC BY-NC).
 
 **Firmware binary** (`firmware/*.apj`) is ArduPilot, GPL-3.0. See `firmware/README.md` for the source.
 
-Product names and the RadioMaster Pocket photo belong to their owners.
+The RadioMaster Pocket photo in the design notes is RadioMaster's. SpeedyBee, WLtoys, DJI, RadioMaster, MicoAir,
+Hobbywing and ArduPilot are trademarks of their owners.

@@ -1,77 +1,83 @@
 # ZENITH Z1
 
-A 5-inch FPV drone that carries its own car.
+A 5-inch drone and a 1/14 RC car that drive and fly as one. Two screws and they come apart.
 
-![ZENITH Z1, flying-car configuration](renders/01_hero_iso.png)
+<p align="center"><img src="photos/liftoff.webp" width="100%" alt="ZENITH Z1 lifting off with the car attached"></p>
 
-The drone (SpeedyBee Mario 5 DC) slides onto a 3D-printed kit bolted to a stock WLtoys 144016 1/14 buggy, and two screws lock it down. From there it can:
-- drive like a normal RC car;
-- take off with the whole buggy hanging underneath;
-- land and drive away.
+I took a SpeedyBee Mario 5 drone and a WLtoys 144016 buggy and designed a 3D-printed frame that joins them. The drone slides into a channel on top of the car. Together they drive, take off and land, and without the car the drone flies by itself. One radio controls both.
 
-Pull the two screws and slide the drone off the back, and it flies alone. In both modes a MicoAir MicoVIO camera/ToF sensor is designed to hold position without GPS. The flight controller runs a custom ArduPilot 4.7.2 build, and one RadioMaster Pocket drives both the drone and the car.
+It first flew with the car on 21 December 2026: four flights, 1 to 2 m high, the longest 27 seconds.
 
-The full write-up is in **[docs/ZENITH-Z1.pdf](docs/ZENITH-Z1.pdf)**. It covers:
-- design iterations, clearance and load checks;
-- electronics and the MTF-02P debugging detour;
-- wiring, controls, setup and flight plan.
+<p align="center">
+<img src="photos/19_in_the_air.jpg" width="49%" alt="In the air with the car">
+<img src="photos/28_assembled.jpg" width="49%" alt="Drone and car joined on the bench">
+</p>
 
-## Status (December 2026)
+<p align="center"><img src="photos/drive.webp" width="80%" alt="Driving with the drone on top"></p>
 
-- **Done:**
-  - MicoVIO updated to firmware 1.0.13 and bench-tested (tracking quality 58–83/100);
-  - drone soldered: MicoVIO on UART6, GPS on UART3, MTF-02P removed;
-  - car stripped to the chassis, QuicRun WP-1625 fitted with an XT30;
-  - first PLA fit check on the real car. The deck didn't go on: the front bridge sits about 2 mm high and the round deck holes left no room for print error. The drone's TPU guards also dragged on the deck. Version 1.1 of the deck, front bridge and drone rail fixes all three (see "First fit on the real car" in the PDF).
-  - car electronics in: JX 3-wire servo, ER3C-i receiver bound to the Pocket, purple threaded oil shocks. The car drives.
-  - ArduPilot 4.7.2 flashed and bench parameters written; GPS (M10) gets a 3D fix on the bench.
-  - radio set up with one FLY/DRIVE switch; ESC re-arm loop fixed with DShot300; first hovers and gain changes for a very light hover;
-  - first flying-car hops on 21 December: 1.91 kg lifted at about 23 A in hover (see the build log).
-- **Next:** MicoVIO back from repair for position hold near the ground, a compass mast for GPS hold up high, and a lower battery position so the car wheelies less.
-- **Day-by-day record** of what broke and how it got fixed: [docs/BUILD-LOG.md](docs/BUILD-LOG.md).
+## How it works
 
-## Repository
+<p align="center"><img src="cad/renders/car-and-drone.png" width="62%" alt="CAD model, my parts in orange"> <img src="cad/renders/exploded.png" width="35%" alt="Exploded view"></p>
 
-| Folder | Contents |
+*My parts in orange. The battery tray in the middle is new and not printed yet.*
+
+- **Frame.** Three printed brackets bolt to the car's own screw holes and hold a deck with a dovetail channel. The drone has the matching rail underneath. Nothing on the car is drilled.
+- **One radio.** A RadioMaster Pocket controls both. One switch picks FLY or DRIVE, and the motors can't be armed in DRIVE.
+- **Flight controller.** ArduPilot 4.7.2 on a SpeedyBee F405 V4. The standard build for this board can't use a camera sensor to hold its position, so I compiled my own.
+- **Car electronics.** Hobbywing QuicRun WP-1625 ESC, JX PDI-1181MG servo and a RadioMaster ER3C-i receiver in place of the stock board.
+
+<p align="center">
+<img src="photos/12_car_on_scale_0955g.jpg" width="49%" alt="The car with the printed frame on a scale">
+<img src="photos/13_drone_on_scale_0990g.jpg" width="49%" alt="The drone on a scale">
+</p>
+
+| 21 December | |
 |---|---|
-| `docs/` | `ZENITH-Z1.pdf` and its LaTeX source (`src/`) and figures, plus `BUILD-LOG.md` (problems and fixes, in order). The plots are made by the scripts in `figures/plots/scripts/`. |
-| `cad/` | `ZENITH-Z1.f3d` (full Fusion 360 design) and `ZENITH-Z1-assembly.step` |
-| `print-files/car-kit/` | Z1-101 to Z1-107, oriented for printing, no supports |
-| `print-files/drone-side/` | Drone rail, belly dock, landing pad, sensor pod and cap, rail fit gauges, preload clips |
-| `firmware/` | Custom ArduPilot Copter 4.7.2 build for the SpeedyBee F405 V4 (visual odometry enabled), the bench parameter file, and two small Python tools: a parameter writer that checks every name against the live FC, and a listen-only MicoVIO health check |
-| `renders/` | CAD renders of the assembly and every printed part |
-| `photos/` | Build photos: the stock car, soldering, the first fit check, weighing, the belly dock, the first flying-car hops |
-| `history/` | Earlier versions: the first kit for a WLtoys A959, and the rejected first try on the 144016 |
+| Car with the frame | 0.955 kg |
+| Drone with a 2600 mAh pack | 0.990 kg |
+| Together in the flights (5000 mAh pack, no belly dock) | about 1.91 kg |
+| Hover current with the car | 23 A |
+| Peak current | 51 A |
+| Highest motor output | 78 % |
 
-## Parts
+## Problems along the way
 
-| Part no. | Name | Notes |
-|---|---|---|
-| Z1-101 | Deck | Twin-girder deck with the dovetail channel, ±3 mm slots at every screw |
-| Z1-102 | Front Bridge | On two brass standoffs over the X-plate steering posts |
-| Z1-103 | Nose Mount | Front shock tower, 4 stock screw holes |
-| Z1-104 | Rear Arch | Rear shock tower, 4 stock screw holes |
-| Z1-105 | Span Shim | 0.5 / 1.0 / 1.5 / 2.0 mm, takes up tower-span variation |
-| Z1-106 | Tail Dock | Holds the sensor pod behind the car |
-| Z1-107 | Deck Shim | 0.5 / 1.0 / 1.5 / 2.0 mm slotted shims, level the deck on the three brackets |
-| Z1-201 | Drone Rail | Dovetail rail under the drone, 0.15 mm per side, 13.5 mm tall so the drone clears the deck |
-| Z1-202 | Belly Dock | Sensor dock for drone-only flights |
-| Z1-203 | Landing Pad | Flat diamond pad, outside the prop circles |
-| Z1-301 | Sensor Pod | Rigid MicoVIO housing |
-| Z1-302 | Pod Cap | |
-| Z1-401 | Rail Fit Gauge | 0.10 / 0.15 / 0.20 mm test slices |
-| Z1-402 | Preload Clips | 2 / 3 / 4 mm, optional |
+- The first frame didn't fit. One bracket sat 2 mm too high and the round holes had no room to adjust, so I changed them to slots.
+- The flight controller wouldn't take new firmware. The GPS started sending data at power-on and kept the bootloader busy, so I silenced it with one command and flashed.
+- One motor burnt on the bench, most likely because the ESC kept losing the DShot600 motor signal. Changing to DShot300 stopped that.
+- The compass read about double in a hover, because it sits right next to the battery wires. I turned it off, and the heading comes from GPS for now.
+- The car does wheelies with the battery on top, so I designed a tray that puts it between the wheels.
 
-The kit is designed and load-checked for PETG-CF. All car-kit parts print flat with no supports. Captive M3 nuts are used throughout, so no heat-set inserts are needed.
+<p align="center">
+<img src="photos/09_bracket_hole_check.jpg" height="215" alt="Checking the bracket holes with a ruler">
+<img src="photos/23_burnt_front_right_motor.jpg" height="215" alt="The burnt motor, circled in red">
+<img src="photos/27_gps_compass_next_to_fc.jpg" height="215" alt="GPS and compass next to the flight controller">
+</p>
+
+*Checking the bracket holes, the burnt motor, and the compass next to the battery wires.*
+
+The whole story, day by day, is in the [build log](docs/build-log.md). The drawings, wiring and numbers are in the [design notes (PDF)](docs/ZENITH-Z1.pdf).
+
+## Files
+
+- [`cad/`](cad) – Fusion 360 file and STEP
+- [`stl/`](stl) – parts ready to print: `car`, `drone` and the new `battery-tray`
+- [`firmware/`](firmware) – my ArduPilot build, the settings I fly with, and two Python tools
+- [`docs/`](docs) – build log and design notes
+- [`photos/`](photos)
+- [`old-versions/`](old-versions) – the first kit for a different car, and a frame I threw out
+
+The car parts print without supports and use plain M3 nuts. Print settings and screws are in the design notes.
+
+## Further improvements
+
+- Print the battery tray. It should bring the centre of gravity down by about 18 mm.
+- Put the GPS and compass on a mast, away from the battery wires.
+- Fly with the camera position sensor (MicoVIO), so it can hold its place without GPS. Mine is going back for repair.
+- Soften the throttle on the car, so it lifts its nose less.
 
 ## Credits
 
-- The Mario 5 reference mesh used in the CAD and renders is a 3D scan by PrintedForFun (CC BY-NC).
-- The 144016 reference model was built using:
-  - ETechLabs' gearbox 1254 model;
-  - Alexandre M.'s front tower 2711 STL;
-  - the WLtoys 144010 exploded view.
-- RadioMaster Pocket photo in the docs: RadioMaster.
-- SpeedyBee, WLtoys, DJI, RadioMaster, MicoAir, Hobbywing and ArduPilot are trademarks of their owners.
+The Mario 5 scan in the CAD is by PrintedForFun (CC BY-NC). Parts of the car model come from ETechLabs (gearbox, CC BY) and Alexandre M. (front shock tower, CC BY-NC). The A959 car in the old pictures is a model by Filip Johansson ([GrabCAD](https://grabcad.com/library/wltoys-a959-vortex-1)). The firmware is [ArduPilot](https://ardupilot.org) (GPL-3.0). My files are CC BY-NC and the code is MIT, see [LICENSE](LICENSE.md).
 
 Zhihao Wu, 2026

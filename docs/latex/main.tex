@@ -1,0 +1,224 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{zenith}
+\usepackage{amsmath}
+\hypersetup{pdftitle={ZENITH Z1 design notes},pdfauthor={Zhihao Wu}}
+\graphicspath{{figures/}{../../photos/}{../../cad/renders/}{../../old-versions/}}
+\setlength{\headheight}{14pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.8}
+\widowpenalty=10000
+\clubpenalty=10000
+
+\setlist{itemsep=0pt,parsep=0pt,topsep=2pt}
+
+\begin{document}
+\thispagestyle{plain}
+
+\noindent
+{\LARGE\bfseries ZENITH Z1}\\[2pt]
+{\large A drone and an RC car that drive and fly as one}\\[4pt]
+{\small Zhihao Wu \hfill December 2026}\\[-4pt]
+\noindent\rule{\linewidth}{0.5pt}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[height=5.2cm]{19_in_the_air.jpg}\hfill
+  \includegraphics[height=5.2cm]{car-and-drone.png}
+  \caption{Flying with the car on 21 December 2026, and the CAD model with my parts in orange. The battery tray in the model is newer than the flight.}
+\end{figure}
+
+ZENITH Z1 is a modular air-ground vehicle made from a SpeedyBee Mario 5 drone and a WLtoys 144016 car. The drone slides onto a printed frame on top of the car and locks with two screws. Together they drive, take off and land. With the two screws out, the drone flies alone. One radio controls both.
+
+These notes cover the design. What happened day by day is in the build log.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Drone & SpeedyBee Mario 5 DC, 5-inch, BZ-2207 1960\,KV motors \\
+    Flight controller & SpeedyBee F405 V4 with 60\,A ESC, ArduPilot Copter 4.7.2 \\
+    Video & DJI O4 Lite \\
+    Position & M10 GPS. MicoAir MicoVIO (camera, IMU, distance sensor) fitted, not flown yet \\
+    Battery & 6S 5000\,mAh Li-ion, 70\,A \\
+    Car & WLtoys 144016, 1/14, 183\,mm wheelbase, 390 motor \\
+    Car electronics & Hobbywing QuicRun WP-1625, JX PDI-1181MG servo, RadioMaster ER3C-i \\
+    Radio & RadioMaster Pocket, ExpressLRS 2.4\,GHz \\
+    \midrule
+    Weight & Car 0.955\,kg, drone with a 2600\,mAh pack 0.990\,kg, about 1.91\,kg in the flights \\
+    With the car & 23\,A in a hover, 51\,A at the peak, highest motor output 78\,\% \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Frame}
+
+My first idea was a CNC aluminium frame with a new gearbox. It would have taken months to make and been hard to fix after a bad landing. So I made everything printable, with a limit of 150\,g for the car side and no drilling into the car.
+
+The first printed frame was for a WLtoys A959. The seller refunded that car after I finished the design, and I moved to a 144016 I already had. I couldn't find a full model of it, so I looked up its spare-part numbers. It uses the gearbox of the 144001 and the shock towers of the 124008, and models of the gearbox and the front tower exist. I built the rest around those in Fusion 360.
+
+The frame has three brackets, a deck and a tail dock:
+
+\begin{itemize}
+  \item The nose mount and rear arch use the four screw holes on each shock tower.
+  \item The front bridge stands on two brass standoffs on the steering posts, so side loads go into metal.
+  \item The deck carries a dovetail channel. The rail under the drone slides in, and two screws lock it.
+  \item The tail dock holds the MicoVIO behind the car, where it can see the ground.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[height=7.2cm]{exploded.png}\hspace{0.6cm}
+  \raisebox{1.2cm}{\includegraphics[height=5.0cm]{car-kit.png}}
+  \caption{The parts pulled apart, and the frame on the car. The battery tray in the middle is new and not printed yet.}
+\end{figure}
+
+M3 nuts slide into pockets from the side, so there are no inserts to melt in.
+
+\textbf{Rail gap.} The first rail had a gap of 0.35\,mm on each side and rattled. I printed three short test pieces with 0.10, 0.15 and 0.20\,mm and kept 0.15\,mm.
+
+\textbf{Strength.} I wrote a script that takes the cross-sections from the STL files and works out the stress for landings, rollovers and crashes. The highest was 31\,\% of the limit I set for PETG-CF, in repeated 5\,$g$ landings. In a crash the car's own small screws give up first, at about 13\,$g$ (Fig.~\ref{fig:loads}). These numbers are for the frame that flew, not for the taller brackets of the battery tray.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{plots/car_kit_structural_loads.pdf}
+  \caption{Calculated stress in the frame, and the crash load where each part breaks.}
+  \label{fig:loads}
+\end{figure}
+
+\textbf{First fit.} The deck didn't go on. The front bridge sat about 2\,mm too high and the round holes had no room to move. I changed them to slots with 3\,mm each way, lowered the bridge and added thin shims. The drone rail also grew by 4\,mm, because the drone's TPU guards dragged on the deck.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[height=4.4cm]{02_front_tower_test_fit.jpg}\hfill
+  \includegraphics[height=4.4cm]{09_bracket_hole_check.jpg}\hfill
+  \includegraphics[height=4.4cm]{11_deck_rail_scrape.jpg}
+  \caption{Front bracket on the car, checking the hole spacing, and the marks from the TPU guards.}
+\end{figure}
+
+\textbf{Landing without the car.} The MicoVIO hangs under the drone when it flies alone, so it needs something to land on. Skids and swept legs both tipped over too easily. A flat pad under the belly dock leans to 38$^\circ$ before it tips, and no part of it sits under the propellers.
+
+\section{Electronics}
+
+\textbf{ArduPilot.} The drone came with Betaflight, which can't use a camera position sensor. ArduPilot can, but its standard build for the F405 V4 leaves that part out to fit in 1\,MB. I compiled my own with it turned on, and 95\,kB is still free.
+
+\textbf{Which port.} The MicoVIO sends data at 921\,600 baud. On this board UART6 has DMA and UART3 doesn't, so the MicoVIO went on UART6 and the GPS moved to UART3.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\textwidth]{wiring/drone_wiring.pdf}
+  \caption{Drone wiring.}
+\end{figure}
+
+\textbf{Car.} The stock 144016 has the receiver and ESC on one board with a 5-wire servo. I took that out and put in a separate ESC, a normal 3-wire servo and an ExpressLRS receiver.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{wiring/car_wiring.pdf}
+  \caption{Car wiring.}
+\end{figure}
+
+\textbf{The sensor before the MicoVIO.} I first tried an MTF-02P optical-flow sensor. Betaflight showed no motion, so I read its raw data for 45 seconds while moving the drone over a patterned mat (Fig.~\ref{fig:mtf}). The data came through without errors and the distance followed my hand, but all 2\,147 motion readings were zero. Most likely some of the conformal coating I brushed on the board had reached its lens.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.66\textwidth]{plots/mtf02p_uart_debug.pdf}
+  \caption{Raw data from the MTF-02P.}
+  \label{fig:mtf}
+\end{figure}
+
+\section{Radio}
+
+Both receivers are bound to the same Pocket and each uses its own channels. \sw{SD} picks FLY or DRIVE. It only goes into DRIVE while the drone is disarmed, and the arm button does nothing there, so the propellers can't start while I drive. In FLY the car channels stay in the middle. The radio says each change out loud once.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{radio/pocket_controls.pdf}
+  \caption{The controls on 21 December. With the car on, \sw{SB} is always MANUAL.}
+\end{figure}
+
+Telemetry is off. The two receivers sit a few centimetres apart, and one sending would cut the range of the other. The link quality still shows in the goggles.
+
+\section{Flights}
+
+\textbf{First hovers.} The drone hovers at about 10\,\% throttle, and the default height gains were about four times too strong for that, so it bobbed up and down. I scaled them to the real hover throttle and added a notch filter at the motor noise (Fig.~\ref{fig:logs}a).
+
+\textbf{Compass.} The heading drifted in a hover. The compass sits next to the battery wires, and the log shows its reading climbing with the current (Fig.~\ref{fig:logs}b). For now the heading comes from GPS movement.
+
+\textbf{Height in wind.} The drone flew into the ground twice while holding height. I worked out the true height from the GPS climb speed. In the wind the barometer read several metres too high, so the drone slowly came down while it thought it was holding its height (Fig.~\ref{fig:logs}c).
+
+\textbf{With the car.} Four flights, 3 to 27 seconds, 1 to 2\,m high. It hovered at 23\,A, and the 51\,A peak stayed under the battery's 70\,A (Fig.~\ref{fig:logs}d). I had guessed a hover throttle of 0.22 and the real one was 0.285, so I had to hold the stick above the middle. All four were flown by hand, without height or position hold.
+
+\begin{figure}[H]
+  \centering
+  \begin{tabular}{@{}cc@{}}
+    \includegraphics[width=0.485\textwidth]{plots/gyro_psd.pdf} & \includegraphics[width=0.485\textwidth]{plots/compass_current.pdf} \\
+    {\small (a)} & {\small (b)} \\[4pt]
+    \includegraphics[width=0.485\textwidth]{plots/height.pdf} & \includegraphics[width=0.485\textwidth]{plots/car_lift.pdf} \\
+    {\small (c)} & {\small (d)}
+  \end{tabular}
+  \caption{From the flight logs. (a) Vibration before and after the filters. (b) Compass reading against battery current. (c) Three height readings from one flight. (d) The longest flight with the car. The 51\,A peak came in the next one.}
+  \label{fig:logs}
+\end{figure}
+
+\section{Battery tray}
+
+With the battery on top of the drone, the centre of gravity is about 97\,mm above the ground, and the car lifts its front wheels when I accelerate. The new tray holds the battery flat between the wheels. I calculated a drop of about 18\,mm in the centre of gravity, and about 25\,\% more before it tips.
+
+The frame goes up by 16\,mm to make room, so the three brackets are new and everything above them stays the same. The tray sits 3.6\,mm above the motor heatsink. I estimated 73 to 79\,$^\circ$C there, which is too hot for PETG-CF, so it will be ABS. One side is almost open so the battery slides out with the deck on.
+
+I haven't printed it yet.
+
+\section{Parts}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.08}
+  \begin{tabularx}{\textwidth}{@{}l l l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Part & Name & Size (mm) & Printing \\
+    \midrule
+    Z1-101 & Deck & 203.5 $\times$ 55.0 $\times$ 14.8 & Flat \\
+    Z1-102 & Front bridge & 51.0 $\times$ 29.6 $\times$ 12.0 & On its rear face \\
+    Z1-103 & Nose mount & 40.5 $\times$ 33.4 $\times$ 45.0 & Upside down, 5\,mm brim \\
+    Z1-104 & Rear arch & 47.6 $\times$ 44.0 $\times$ 29.5 & On its rear face \\
+    Z1-105 & Span shims & 0.5, 1.0, 1.5, 2.0 thick & Solid. Between the rear arch and the tower \\
+    Z1-106 & Tail dock & 74.6 $\times$ 44.0 $\times$ 11.1 & Upside down \\
+    Z1-107 & Deck shims & 0.5, 1.0, 1.5, 2.0 thick & Solid. Under a low bracket \\
+    Z1-402 & Preload clips & 2, 3, 4 thick & Optional, for the shocks \\
+    Z1-403 & Spring spacers & 6, 9, 12 tall & Four of each. Between the collar and the spring \\
+    Z1-108 & Battery tray & 140.5 $\times$ 83.0 $\times$ 35.8 & Flat, ABS. Needs the taller 102, 103 and 104 \\
+    \midrule
+    Z1-201 & Drone rail & 41.6 $\times$ 96.0 $\times$ 13.5 & Flat \\
+    Z1-202 & Belly dock & 58.0 $\times$ 109.5 $\times$ 40.3 & Upside down, with supports \\
+    Z1-203 & Landing pad & 132.7 $\times$ 126.0 $\times$ 7.4 & Top face down \\
+    Z1-301 & Sensor pod & 40.1 $\times$ 42.0 $\times$ 27.7 & Light supports \\
+    Z1-302 & Pod cap & 40.1 $\times$ 21.7 & On its back \\
+    Z1-401 & Rail fit gauges & 0.10, 0.15, 0.20 gap & Print these first to check the rail fit \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+I use 0.2\,mm layers, 4 walls and 35\,\% gyroid. The belly dock and landing pad need only 3 walls and 15 to 20\,\%.
+
+\textbf{Screws for the car side:} nine M3 nuts, seven M3$\times$10 for the deck, two M3$\times$10 with washers for the bridge, two 10\,mm M3 brass standoffs, four M2.6$\times$16 in front, four M2.6$\times$20 at the rear, and two M3$\times$12 for the tail dock. With the battery tray, two M3$\times$14 countersunk replace the two bridge screws.
+
+\textbf{For the drone:} four M3$\times$25 countersunk for the rail and two M3$\times$14 countersunk to lock it. The pod takes one M3$\times$12 and its cap two M2.6$\times$12. The landing pad takes three M3$\times$12.
+
+\section{Further improvements}
+
+\begin{itemize}
+  \item Print the battery tray and drive and fly with it.
+  \item Put the GPS and compass on a mast, away from the battery wires.
+  \item Fly with the MicoVIO once it is back from repair.
+\end{itemize}
+
+\subsection*{Credits}
+
+Mario 5 scan by PrintedForFun (CC BY-NC). Gearbox model by ETechLabs (CC BY). Front shock tower by Alexandre M.\ (CC BY-NC). Pocket photo by RadioMaster.
+
+\end{document}
