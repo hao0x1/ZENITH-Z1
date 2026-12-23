@@ -1,6 +1,6 @@
 # ZENITH Z1
 
-A 5-inch drone and a 1/14 RC car that drive and fly as one. Two screws lock them together.
+A 5-inch drone and a 1/14 RC car that drive and fly as one:
 
 <p align="center"><img src="photos/liftoff.webp" width="100%" alt="ZENITH Z1 lifting off with the car attached"></p>
 
