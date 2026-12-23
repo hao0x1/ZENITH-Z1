@@ -6,7 +6,7 @@ A 5-inch drone and a 1/14 RC car that drive and fly as one:
 
 A SpeedyBee Mario 5 drone slides into a printed frame on a WLtoys 144016 buggy. Together they drive, take off and land. Without the car, the drone flies alone. One radio controls both.
 
-It first flew with the car on 21 December 2026: four flights, up to about 2 m high, the longest 27 seconds.
+It first flew with the car on 21 December 2026: four flights, up to about 2 m high (it can theoretically go even higher, it was just super windy), the longest 27 seconds.
 
 <p align="center">
 <img src="photos/19_in_the_air.jpg" width="49%" alt="In the air with the car">
