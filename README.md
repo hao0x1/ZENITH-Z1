@@ -39,7 +39,7 @@ I first flew it with the car on 21 December 2026, in the wind: four flights, up 
 
 ## Build one
 
-The print files are on [my MakerWorld page](https://makerworld.com/en/@hao0x1): five plates in PLA, about 10 hours and 255 g, set up with supports and print settings. The page also has the full parts list with exact sizes, the screws and the assembly steps.
+The print files are on [MakerWorld](https://makerworld.com/en/models/3904654-zenith-z1-flying-rc-car-5-inch-fpv-drone-frame): five plates in PLA, about 10 hours and 255 g, set up with supports and print settings. The page also has the full parts list with exact sizes, the screws and the assembly steps.
 
 You need a SpeedyBee Mario 5 and a WLtoys 144016. The MicoVIO camera sensor is optional, and ZENITH drives and flies without it.
 
@@ -100,7 +100,7 @@ The battery tray comes first. By calculation it lowers the centre of gravity by 
 - [`cad/renders/`](cad/renders) – pictures of the CAD model
 - [`photos/`](photos)
 - [`old-versions/`](old-versions) – pictures of V2 to V6 and the A959 kit
-- [MakerWorld](https://makerworld.com/en/@hao0x1) – print files, parts list and assembly
+- [MakerWorld](https://makerworld.com/en/models/3904654-zenith-z1-flying-rc-car-5-inch-fpv-drone-frame) – print files, parts list and assembly
 
 ## Credits
 

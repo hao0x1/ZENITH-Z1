@@ -3,7 +3,7 @@
 Copyright (c) 2026 Zhihao Wu
 
 **Frame design.** All rights reserved. The print files are published on
-[MakerWorld](https://makerworld.com/en/@hao0x1) under its Standard Digital File License: print them for
+[MakerWorld](https://makerworld.com/en/models/3904654-zenith-z1-flying-rc-car-5-inch-fpv-drone-frame) under its Standard Digital File License: print them for
 yourself, but don't sell, share or remix the files.
 
 **Documents, photos and renders** (`docs/`, `photos/`, `cad/renders/`, `old-versions/`) are under the
