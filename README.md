@@ -1,12 +1,12 @@
 # ZENITH Z1
 
-A 5-inch drone and a 1/14 RC car that drive and fly as one:
+A 5-inch drone and a 1/14 RC car that drive and fly as one. It runs ArduPilot, and the goal is autonomous flight.
 
 <p align="center"><img src="photos/liftoff.webp" width="100%" alt="ZENITH Z1 lifting off with the car attached"></p>
 
-A SpeedyBee Mario 5 drone slides into a printed frame on a WLtoys 144016 buggy. Together they drive, take off and land. Without the car, the drone flies alone. One radio controls both.
+I built it from a SpeedyBee Mario 5 drone and a WLtoys 144016 car. The drone slides into a 3D-printed frame on the car. Together they drive, take off and land, and one radio controls both.
 
-It first flew with the car on 21 December 2026: four flights, up to about 2 m high (it can theoretically go even higher, it was just super windy), the longest 27 seconds.
+I first flew it with the car on 21 December 2026, in the wind: four flights, up to about 2 m high, the longest 27 seconds. The motors peaked at 78 %, which leaves power to climb higher. Without the car, the drone has hovered for about 4 minutes and reached 14 m/s.
 
 <p align="center">
 <img src="photos/19_in_the_air.jpg" width="49%" alt="In the air with the car">
@@ -19,17 +19,13 @@ It first flew with the car on 21 December 2026: four flights, up to about 2 m hi
 
 <p align="center"><img src="cad/renders/car-and-drone.png" width="62%" alt="CAD model, custom parts in orange"> <img src="cad/renders/exploded.png" width="35%" alt="Exploded view"></p>
 
-*Custom parts in orange. The battery tray in the middle is the next part to print.*
+*Custom parts in orange, with the new battery tray in the middle*
 
-- **Frame.** Three printed brackets bolt to the car's own screw holes and hold a deck with a dovetail channel. The drone has the matching rail underneath. Nothing on the car is drilled.
-- **One radio.** A RadioMaster Pocket controls both. One switch selects FLY or DRIVE, and arming is blocked in DRIVE.
-- **Flight controller.** ArduPilot 4.7.2 on a SpeedyBee F405 V4. It is a custom build with camera positioning, which the standard build for this board leaves out.
-- **Car electronics.** Hobbywing QuicRun WP-1625 ESC, JX PDI-1181MG servo and a RadioMaster ER3C-i receiver in place of the stock board.
-
-<p align="center">
-<img src="photos/12_car_on_scale_0955g.jpg" width="49%" alt="The car with the printed frame on a scale">
-<img src="photos/13_drone_on_scale_0990g.jpg" width="49%" alt="The drone on a scale">
-</p>
+- **Frame.** 3D-printed and modelled in Fusion 360 around the car's own mounting points, with no drilling. A dovetail rail joins the drone to the car.
+- **Autopilot.** ArduPilot 4.7.2 on a SpeedyBee F405 V4, in a custom build with camera positioning.
+- **Two flight setups.** With the car, the drone weighs about twice as much. That setup has higher roll, pitch and yaw gains and a 20° tilt limit.
+- **One radio.** A switch changes between DRIVE and FLY. The drone can't be armed in DRIVE.
+- **Car.** A separate motor controller, steering servo and receiver replace the stock board.
 
 | 21 December | |
 |---|---|
@@ -38,48 +34,67 @@ It first flew with the car on 21 December 2026: four flights, up to about 2 m hi
 | Together in the flights (5000 mAh pack, no belly dock) | about 1.91 kg |
 | Hover current with the car | 23 A |
 | Peak current | 51 A |
-| Highest motor output | 78 % |
 
 <p align="center"><img src="photos/29_graph_longest_flight.png" width="70%" alt="Motor output and battery current during the longest flight with the car"></p>
+
+## Flight software
+
+FPV drones usually run Betaflight, which is built around manual flying and doesn't support a camera that tracks position. ZENITH runs ArduPilot, which does, and which can hold a position, follow a route and land by itself.
+
+The standard ArduPilot for this board leaves out camera positioning to fit in 1 MB. The custom build adds visual odometry, external navigation and a distance sensor over MAVLink, ready for the MicoVIO camera sensor.
+
+ArduPilot combines the gyro, accelerometer, GPS and barometer into one estimate of height, position and heading. It is set to land by itself if the radio signal drops, the battery runs low or the drone passes its height limit.
+
+### Height in wind
+
+The drone flew into the ground twice in height hold. Wind and fast flight pushed the barometer reading up to 5.9 m above the height calculated from GPS, so the autopilot thought it was level while the drone came down. I flew the car flights on manual throttle.
+
+<p align="center"><img src="photos/31_graph_height.png" width="62%" alt="Height from the barometer, the flight controller and GPS until the drone hits the ground"></p>
+
+### Heading
+
+Current in the battery wires disturbs the compass, and its reading about doubles in a hover. The compass is off for now, and the heading comes from GPS movement.
+
+<p align="center"><img src="photos/30_graph_compass.png" width="70%" alt="Compass reading against battery current, rising in a straight line"></p>
 
 ## Problems and fixes
 
 | Problem | Cause | Fix |
 |---|---|---|
-| Early designs too complicated | 57 custom metal parts | One printed slide, two screws |
-| Frame didn't fit the car | Bracket 2 mm too high, no room for print error | Lower bracket, slots instead of round holes |
-| Flight controller refused new firmware | GPS data kept the bootloader busy | Silence the GPS with one command, then flash |
+| Early design too complicated | 57 custom metal parts | 3D-printed frame with a slide joint |
+| Flight controller refused ArduPilot | GPS data kept the bootloader busy | Silence the GPS first, then flash |
 | Motor burnt on the bench | ESC losing the DShot600 signal (most likely) | DShot300 |
-| Compass reads about double in a hover | Mounted next to the battery wires | Heading from GPS, mast planned |
-| Front wheels lift under acceleration | Battery on top of the drone | Battery tray between the wheels, in progress |
+| Optical-flow sensor saw no motion | Coating on the lens (most likely) | MicoVIO camera sensor, going back for repair |
+| Front wheels lift under acceleration | Battery on top of the drone | Battery tray between the wheels, designed |
 
 <p align="center">
-<img src="photos/09_bracket_hole_check.jpg" height="215" alt="Checking the bracket holes with a ruler">
+<img src="photos/22_drone_on_usb_for_ardupilot.jpg" height="215" alt="The drone on USB for ArduPilot">
 <img src="photos/23_burnt_front_right_motor.jpg" height="215" alt="The burnt motor">
 <img src="photos/27_gps_compass_next_to_fc.jpg" height="215" alt="GPS and compass next to the flight controller">
 </p>
 
-<p align="center"><img src="photos/30_graph_compass.png" width="70%" alt="Compass reading against battery current, rising in a straight line"></p>
+## Next: autonomous flight
 
-Day-by-day notes are in the [build log](docs/build-log.md). Drawings, wiring and calculations are in the [design notes (PDF)](docs/ZENITH-Z1.pdf).
+The goal is one vehicle that drives, takes off, flies a route, lands and drives on by itself.
+
+The battery tray comes first. By calculation it lowers the centre of gravity by about 18 mm and raises the tipping limit by about 25 %. Then:
+
+| Step | What it needs |
+|---|---|
+| 1. Hold position, hands off | The repaired MicoVIO, and the compass on a mast away from the battery wires |
+| 2. Hold height in wind | Barometer correction, and the MicoVIO's distance sensor near the ground |
+| 3. Take off and land by itself | Steps 1 and 2, then one switch on the radio |
+| 4. Fly a route | ArduPilot waypoints, first the drone alone, then with the car |
+| 5. Drive and fly without a pilot | A small onboard computer that steers the car and commands ArduPilot |
 
 ## Files
 
-- [`cad/`](cad) – Fusion 360 file and STEP
-- [`stl/`](stl) – parts ready to print: `car`, `drone` and the new `battery-tray`
+- [`docs/`](docs) – [build log](docs/build-log.md) and [design notes (PDF)](docs/ZENITH-Z1.pdf)
 - [`firmware/`](firmware) – the ArduPilot build, flight settings and two Python tools
-- [`docs/`](docs) – build log and design notes
+- [`cad/`](cad) – Fusion 360 file and STEP
+- [`stl/`](stl) – parts ready to print
 - [`photos/`](photos)
 - [`old-versions/`](old-versions) – V2 to V6, the A959 kit, and the first 144016 frame
-
-The car parts print without supports and use plain M3 nuts. Print settings and screw sizes are in the design notes.
-
-## Further improvements
-
-- Print and test the battery tray (calculated 18 mm drop in the centre of gravity).
-- Move the GPS and compass to a mast, away from the battery wires.
-- Hold position without GPS, using the MicoVIO camera sensor (going back for repair).
-- Soften the car's throttle curve.
 
 ## Credits
 

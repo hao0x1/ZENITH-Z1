@@ -30,7 +30,7 @@
   \caption{In flight on 21 December 2026, and the current CAD model with the new battery tray.}
 \end{figure}
 
-ZENITH Z1 is a modular air-ground vehicle made from a SpeedyBee Mario 5 drone and a WLtoys 144016 car. The drone slides onto a printed frame on top of the car and locks with two screws. Together they drive, take off and land. Without the car, the drone flies alone. One radio controls both.
+ZENITH Z1 is a modular air-ground vehicle made from a SpeedyBee Mario 5 drone and a WLtoys 144016 car. The drone slides onto a printed frame on top of the car. Together they drive, take off and land. Without the car, the drone flies alone. One radio controls both. It runs ArduPilot, and the goal is autonomous flight.
 
 These notes cover the design. The day-by-day record is in the build log.
 
@@ -65,7 +65,7 @@ The frame has three brackets, a deck and a tail dock:
 \begin{itemize}
   \item The nose mount and rear arch use the four screw holes on each shock tower.
   \item The front bridge stands on two brass standoffs on the steering posts, so side loads go into metal.
-  \item The deck carries a dovetail channel. The rail under the drone slides in, and two screws lock it.
+  \item The deck carries a dovetail channel. The rail under the drone slides in and locks.
   \item The tail dock holds the MicoVIO behind the car, with a clear view of the ground.
 \end{itemize}
 
@@ -75,8 +75,6 @@ The frame has three brackets, a deck and a tail dock:
   \raisebox{1.2cm}{\includegraphics[height=5.0cm]{car-kit.png}}
   \caption{Exploded view, and the frame on the car with the new battery tray.}
 \end{figure}
-
-M3 nuts slide into pockets from the side, so the parts need no heat-set inserts.
 
 \textbf{Rail gap.} The rail has 0.15\,mm of clearance on each side, down from 0.35\,mm, which was too loose. Three short gauges (0.10, 0.15 and 0.20\,mm) check the fit on a given printer.
 
@@ -104,6 +102,8 @@ M3 nuts slide into pockets from the side, so the parts need no heat-set inserts.
 \section{Electronics}
 
 \textbf{ArduPilot.} Betaflight can't use a camera position sensor. ArduPilot can, but its standard build for the F405 V4 leaves that out to fit in 1\,MB. This is a custom build from ArduPilot's online build tool with it turned on, and 95\,kB is still free.
+
+\textbf{Position and failsafes.} ArduPilot combines the gyro, accelerometer, GPS and barometer into one estimate of height, position and heading. It is set to land by itself if the radio signal drops, the battery runs low or the drone passes its height limit, 30\,m alone and 15\,m with the car.
 
 \textbf{Ports.} The MicoVIO sends data at 921\,600 baud. On this board UART6 has DMA and UART3 doesn't, so the MicoVIO is on UART6 and the GPS on UART3.
 
@@ -203,17 +203,17 @@ The frame goes up by 16\,mm to make room, so the three brackets are new and ever
 
 Print settings: 0.2\,mm layers, 4 walls, 35\,\% gyroid. The belly dock and landing pad need only 3 walls and 15 to 20\,\%.
 
-\textbf{Screws for the car side:} nine M3 nuts, seven M3$\times$10 for the deck, two M3$\times$10 with washers for the bridge, two 10\,mm M3 brass standoffs, four M2.6$\times$16 in front, four M2.6$\times$20 at the rear, and two M3$\times$12 for the tail dock. With the battery tray, two M3$\times$14 countersunk replace the two bridge screws.
+\section{Next: autonomous flight}
 
-\textbf{For the drone:} four M3$\times$25 countersunk for the rail and two M3$\times$14 countersunk to lock it. The pod takes one M3$\times$12 and its cap two M2.6$\times$12. The landing pad takes three M3$\times$12.
+The goal is one vehicle that drives, takes off, flies a route, lands and drives on by itself. The battery tray comes first, then:
 
-\section{Further improvements}
-
-\begin{itemize}
-  \item Print and test the battery tray.
-  \item Move the GPS and compass to a mast, away from the battery wires.
-  \item Hold position with the MicoVIO after its repair.
-\end{itemize}
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=2pt]
+  \item Hold position, hands off, with the MicoVIO after its repair and the compass on a mast away from the battery wires.
+  \item Hold height in wind, with a barometer correction and the MicoVIO's distance sensor near the ground.
+  \item Take off and land by itself, from one switch on the radio.
+  \item Fly a route with ArduPilot waypoints, first the drone alone, then with the car.
+  \item Drive and fly without a pilot, with a small onboard computer that steers the car and commands ArduPilot.
+\end{enumerate}
 
 \subsection*{Credits}
 

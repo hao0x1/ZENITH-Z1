@@ -1,5 +1,7 @@
 # Build log
 
+November and December 2026. ArduPilot was running on 18 December, the first hovers were on 20 December, and the first flights with the car on 21 December.
+
 ## 5–7 November: early designs
 
 The goal was one vehicle that drives and flies, built around an existing 5-inch drone.
@@ -10,7 +12,7 @@ The goal was one vehicle that drives and flies, built around an existing 5-inch 
 | V2 | Crawler axles, 83 mm between the wheels | Too narrow, would tip over |
 | V3 | WLtoys A959 wheels and suspension, square printed frame | Corners judged too weak for a hard landing |
 | V4 | V3 with braces, car part about 595 g (calculated) | More weight instead of a better load path |
-| V5 | Aluminium rails, removable roof | Servo mount too thin for its screws, front arch cut away for clearance |
+| V5 | Aluminium rails, removable roof | Servo mount too thin, front arch cut away for clearance |
 | V6 | Metal arches, 49/51 front/rear balance (calculated) | Grew to 57 custom metal parts by V15 |
 
 <p align="center"><img src="../old-versions/first-designs/v02-narrow.jpg" width="32%" alt="V2 with the drone on top"> <img src="../old-versions/first-designs/v03-a959-parts.jpg" width="32%" alt="V3"> <img src="../old-versions/first-designs/v04-braces.jpg" width="32%" alt="V4"></p>
@@ -23,23 +25,23 @@ The goal was one vehicle that drives and flies, built around an existing 5-inch 
 
 ## 8 November: parts and position sensor
 
-Bought separately, the car parts cost more than a complete car, so a stock A959 became the base. The motor bracket went from one screw to two, and the 0.1 mm battery clearance was increased.
+A complete A959 cost less than its parts bought separately, so a stock car became the base.
 
 The drone's MTF-02P optical-flow sensor gave valid distance data (126 to 357 mm) but zero motion in all 2,147 readings. The likely cause is conformal coating on the lens. A MicoAir MicoVIO, with a camera and an IMU, replaces it.
 
 ## 9 November: redesign for 3D printing
 
-ZENITH replaces the 57 metal parts of V15 with a printed slide. The drone slides onto the car and two screws lock it.
+ZENITH replaces the 57 metal parts of V15 with a printed slide that joins the drone to the car.
 
 - **Sensor pod.** The 3 mm neck was too thin. The pod is now a separate module that fits on the drone or the car.
 - **Landing gear.** A flat belly pad replaced skids and angled legs, both rejected as unstable.
-- **Tolerances.** 0.35 mm of clearance on each side of the slide and 3.5 mm holes for M3 screws, sized for a 0.4 mm nozzle.
+- **Print fit.** 0.35 mm of clearance on each side of the slide, for a 0.4 mm nozzle.
 
 <p align="center"><img src="../old-versions/a959/legs.png" width="49%" alt="CAD of the angled legs"> <img src="../old-versions/a959/landing-pad.png" width="49%" alt="CAD of the belly pad"></p>
 
 ## 10 November: change of car
 
-The A959 order was refunded, so the base became a WLtoys 144016. The drone rail carried over and the car side was redesigned.
+The base changed to a WLtoys 144016, a larger 1/14 car. The drone rail carried over and the car side was redesigned.
 
 <p align="center"><img src="../old-versions/a959/on-the-car.png" width="60%" alt="CAD of the slide design on the A959"></p>
 
@@ -51,36 +53,27 @@ The MicoVIO got a firmware update and a gyro calibration. Moved by hand, it trac
 
 ## 16–17 December: frame and wiring
 
-The 144016 has no screw holes on top of its shock towers, so the A959 deck didn't fit. The first 144016 frame, on the rear wing stays, was dropped in CAD as too weak for a hard landing. The final frame uses the screw holes already in the shock towers and is based on 3D files of the gearbox and front tower.
+The A959 deck didn't fit the 144016, which has different shock towers. The first 144016 frame, on the rear wing stays, was dropped in CAD as too weak for a hard landing. The final frame mounts to the shock towers and is based on 3D files of the gearbox and front tower.
 
 <p align="center"><img src="../photos/01_stock_144016.jpg" width="32%" alt="The 144016 without its body"> <img src="../photos/02_front_tower_test_fit.jpg" width="43%" alt="Front bracket on the shock tower"></p>
 
-| Test fit | Change |
-|---|---|
-| Front bridge 2 mm too high | Lowered 2.5 mm, thin shims for adjustment |
-| Round deck holes left no room for print error | Slots with 3 mm of travel each way |
-| Drone's TPU guards dragged on the deck | Drone rail 4 mm taller |
-| Slide too loose | Clearance cut from 0.35 to 0.15 mm per side |
+After a test fit, the front bridge, drone rail and slide were adjusted and reprinted.
 
-<p align="center"><img src="../photos/09_bracket_hole_check.jpg" width="49%" alt="Hole spacing against a ruler"> <img src="../photos/10_bracket_height_check.jpg" width="49%" alt="Bracket height against a ruler"></p>
-
-On the drone, the MicoVIO went to UART6 and the GPS to UART3. On the car, a Hobbywing QuicRun WP-1625 replaced the stock receiver and ESC board, with an XT60 battery plug.
+On the drone, the MicoVIO went to UART6 and the GPS to UART3. On the car, a Hobbywing QuicRun WP-1625 replaced the stock receiver and ESC board.
 
 <p align="center"><img src="../photos/04_drone_wiring.jpg" width="49%" alt="The drone opened up for soldering"> <img src="../photos/05_fc_solder_joints.jpg" width="49%" alt="Solder joints on the flight controller"></p>
 
 ## 18 December: car electronics and ArduPilot
 
-### Steering and receiver
+### Car
 
-A 3-wire JX PDI-1181MG servo fits the stock servo holder, arm and tie rod. Refitting the arm on a centred servo removed a 10 to 15° steering offset. Aluminium oil shocks replaced the stock ones, and the car made its first drive.
-
-The RadioMaster ER3C-i receiver wouldn't bind. It started up with an old binding and switched to WiFi after 60 s, where it ignores bind requests. Forcing bind mode within the first 60 s fixed it.
+With a JX PDI-1181MG servo and aluminium oil shocks fitted, the car made its first drive.
 
 <p align="center"><img src="../photos/20_car_receiver.jpg" width="49%" alt="The car receiver"> <img src="../photos/21_steering_servo_and_brackets.jpg" width="49%" alt="The steering servo and the front brackets"></p>
 
-### Flashing ArduPilot
+### From Betaflight to ArduPilot
 
-The firmware is ArduPilot 4.7.2 with camera positioning turned on, which the standard build for the F405 V4 leaves out.
+Betaflight can't use a camera position sensor, so the drone moved to ArduPilot 4.7.2. The standard build for the F405 V4 leaves camera positioning out, so this is a custom build with it turned on.
 
 The flight controller didn't show up on USB in bootloader mode. The STM32 bootloader listens on UART3 as well as USB, and the GPS on UART3 starts sending as soon as USB powers it, so the bootloader answered the GPS instead of the computer. The fix was one UBX command over serial passthrough to silence the GPS, then a reset without cutting its power. Flashing took 2 minutes, and the GPS got a fix on 12 satellites.
 
@@ -92,7 +85,7 @@ Calibration over a 1 m USB cable kept failing, most likely because of the magnet
 
 ### Radio
 
-One RadioMaster Pocket controls both. SD selects FLY or DRIVE, SA arms, SB sets the flight mode. DRIVE only engages while the drone is disarmed, and arming is blocked in DRIVE. The car uses channels 9 and 10 and stops if the signal drops. Each voice callout runs on a 0.5 s pulse, which stops EdgeTX from repeating it.
+One RadioMaster Pocket controls both. SD selects FLY or DRIVE, SA arms, SB sets the flight mode. DRIVE only engages while the drone is disarmed, and arming is blocked in DRIVE. The car stops if the signal drops.
 
 ### Motor failure
 
@@ -104,7 +97,7 @@ The front-right motor burnt when the flight battery was connected. The drone was
 
 **ESC.** With a new motor in, all four motors turned slowly while disarmed. The ESC was losing the DShot600 signal and re-arming in a loop, which most likely burnt the motor. DShot300 fixed it.
 
-**Springs.** The shocks sagged under the drone. The stiffer 1.2 mm springs were about 12 mm too short, so printed rings of 6, 9 and 12 mm fill the gap.
+**Springs.** Stiffer springs carry the weight of the drone.
 
 **SD card.** Startup took 2 minutes with an 8 GB card, and the barometer and compass dropped out. Reformatting from 4 KB to 32 KB clusters brought it down to 14 s.
 
@@ -171,8 +164,10 @@ The battery moves from the top of the drone to a tray under the deck. By calcula
 <p align="center"><img src="../cad/renders/car-kit.png" width="70%" alt="CAD of the frame with the battery tray"></p>
 
 - **Material.** ABS, because the tray sits 3.6 mm above the motor heatsink and PETG-CF would soften there.
-- **ESC.** Moved from a side shelf to low in the chassis, clear of the front tyre at full lock.
 - **Battery access.** One side is almost open, so the battery slides out with the deck on.
-- **Rear strap.** Moved 11 mm forward, clear of the heatsink.
 
-Next step: print and test it. Files are in [`stl/battery-tray`](../stl/battery-tray).
+Files are in [`stl/battery-tray`](../stl/battery-tray).
+
+## Next
+
+Print and test the tray, then start on [autonomous flight](../README.md#next-autonomous-flight): hold position first, then take-off and landing, then a route.
