@@ -3,8 +3,12 @@
 Takes the area and bending stiffness of each cross-section, cut from the Fusion
 model, then solves a 2D side-view frame and a 3D roll check for each load case.
 
-Allowed stress for PETG-CF: 20 MPa along the layers, 8 MPa across them, and
-half of that for repeated 5 g landings. The target is a safety factor of 2.
+The frame is printed in PLA. Allowed stress is half of the published strength of
+printed PLA, and half of that again for repeated 5 g landings:
+  along the layers   19.5 MPa   (39 MPa X-Y tensile, Bambu PLA Basic data sheet V2.0)
+  across the layers   8.5 MPa   (17 MPa layer adhesion, Prusament PLA data sheet 1.1)
+Stiffness is the X-Y and Z modulus from the Bambu sheet. The target is a safety
+factor of 2.
 """
 from pathlib import Path
 import json
@@ -21,11 +25,11 @@ DATA = Path(__file__).resolve().parents[1] / "data"
 SECTIONS = DATA / "car-kit" / "sections.json"
 OUT_DIR = Path(__file__).resolve().parent.parent
 
-E_PAR = 4500.0
-E_PERP = 2800.0
-G_MOD = 1600.0
-SIG_PAR = 20.0
-SIG_PERP = 8.0
+E_PAR = 2680.0
+E_PERP = 2160.0
+G_MOD = 990.0      # E_PAR / (2 * (1 + 0.35))
+SIG_PAR = 19.5
+SIG_PERP = 8.5
 
 
 def frame2d_K(x0, y0, x1, y1, E, A, I):
@@ -347,7 +351,7 @@ def main():
 
     from matplotlib.patches import Patch
     handles = [
-        Patch(facecolor="#1f77b4", edgecolor=BLACK, lw=0.55, label="Printed PETG-CF"),
+        Patch(facecolor="#1f77b4", edgecolor=BLACK, lw=0.55, label="Printed PLA"),
         Patch(facecolor="#ffbb78", edgecolor=BLACK, lw=0.55, hatch="///", label="Car screw / chassis"),
     ]
     ax2.legend(handles=handles, loc="lower center", ncol=2, fontsize=6.5,

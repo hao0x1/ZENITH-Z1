@@ -163,7 +163,7 @@ The battery moves from the top of the drone to a tray under the deck. By calcula
 
 <p align="center"><img src="../cad/renders/car-kit.png" width="70%" alt="CAD of the frame with the battery tray"></p>
 
-- **Material.** ABS, because the tray sits 3.6 mm above the motor heatsink and PETG-CF would soften there.
+- **Material.** ABS, because the tray sits 3.6 mm above the motor heatsink and PLA would soften there.
 - **Battery access.** One side is almost open, so the battery slides out with the deck on.
 
 ## Next

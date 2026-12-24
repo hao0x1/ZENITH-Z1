@@ -78,7 +78,7 @@ The frame has three brackets, a deck and a tail dock:
 
 \textbf{Rail gap.} The rail has 0.15\,mm of clearance on each side, down from 0.35\,mm, which was too loose. Three short gauges (0.10, 0.15 and 0.20\,mm) check the fit on a given printer.
 
-\textbf{Strength.} Stress in the frame flown on 21 December is calculated from the STL cross-sections for landings, rollovers and crashes. It peaks at 31\,\% of the PETG-CF design limit, in repeated 5\,$g$ landings. In a crash the car's own small screws fail first, at about 13\,$g$ (Fig.~\ref{fig:loads}).
+\textbf{Strength.} Stress in the frame flown on 21 December is calculated from the STL cross-sections for landings, rollovers and crashes. The frame is printed in PLA, and the allowed stress is half of PLA's published strength: 19.5\,MPa along the layers and 8.5\,MPa across them, halved again for repeated landings. The peak is 31\,\% of that limit, in repeated 5\,$g$ landings, a safety factor of 3.2. In a crash the car's own small screws fail first, at about 12\,$g$ (Fig.~\ref{fig:loads}).
 
 \begin{figure}[H]
   \centering
@@ -168,7 +168,7 @@ Telemetry is off, because the two receivers sit a few centimetres apart and one 
 
 With the battery on top of the drone, the centre of gravity is about 97\,mm above the ground, and the front wheels lift under acceleration. The tray holds the battery flat between the wheels. By calculation this lowers the centre of gravity by about 18\,mm and raises the tipping limit by about 25\,\%.
 
-The frame goes up by 16\,mm to make room, so the three brackets are new and everything above them stays the same. The tray sits 3.6\,mm above the motor heatsink, at an estimated 73 to 79\,$^\circ$C. That is too hot for PETG-CF, so the material is ABS. One side is almost open so the battery slides out with the deck on.
+The frame goes up by 16\,mm to make room, so the three brackets are new and everything above them stays the same. The tray sits 3.6\,mm above the motor heatsink, at an estimated 73 to 79\,$^\circ$C. That is too hot for PLA, so the material is ABS. One side is almost open so the battery slides out with the deck on.
 
 \section{Parts}
 
@@ -201,7 +201,7 @@ The frame goes up by 16\,mm to make room, so the three brackets are new and ever
   \end{tabularx}
 \end{table}
 
-Print settings: 0.2\,mm layers, 4 walls, 35\,\% gyroid. The belly dock and landing pad need only 3 walls and 15 to 20\,\%.
+Print settings: PLA, 0.2\,mm layers, 4 walls, 35\,\% gyroid. The belly dock and landing pad need only 3 walls and 15 to 20\,\%.
 
 \section{Next: autonomous flight}
 
