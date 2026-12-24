@@ -159,9 +159,9 @@ Hard acceleration lifts the front wheels: about 15 times in the log, up to 61°,
 
 ## 22 December: battery tray
 
-The battery moves from the top of the drone to a tray under the deck. By calculation this lowers the centre of gravity by about 18 mm and raises the tipping limit by about 25 %. The frame goes up 16 mm, and only the three brackets change.
+The next frame moves the battery from the top of the drone to a tray under the deck. By calculation this lowers the centre of gravity by about 18 mm and raises the tipping limit by about 25 %. The frame goes up 16 mm, and only the three brackets change.
 
-<p align="center"><img src="../cad/renders/car-kit.png" width="70%" alt="CAD of the frame with the battery tray"></p>
+<p align="center"><img src="../cad/renders/battery-tray.png" width="70%" alt="CAD of the next frame with the battery in the tray"></p>
 
 - **Material.** ABS, because the tray sits 3.6 mm above the motor heatsink and PLA would soften there.
 - **Battery access.** One side is almost open, so the battery slides out with the deck on.

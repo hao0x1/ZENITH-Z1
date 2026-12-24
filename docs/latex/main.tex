@@ -27,7 +27,7 @@
   \centering
   \includegraphics[height=5.2cm]{19_in_the_air.jpg}\hfill
   \includegraphics[height=5.2cm]{car-and-drone.png}
-  \caption{In flight on 21 December 2026, and the current CAD model with the new battery tray.}
+  \caption{In flight on 21 December 2026, and the CAD model.}
 \end{figure}
 
 ZENITH Z1 is a modular air-ground vehicle made from a SpeedyBee Mario 5 drone and a WLtoys 144016 car. The drone slides onto a printed frame on top of the car. Together they drive, take off and land. Without the car, the drone flies alone. One radio controls both. It runs ArduPilot, and the goal is autonomous flight.
@@ -73,7 +73,7 @@ The frame has three brackets, a deck and a tail dock:
   \centering
   \includegraphics[height=7.2cm]{exploded.png}\hspace{0.6cm}
   \raisebox{1.2cm}{\includegraphics[height=5.0cm]{car-kit.png}}
-  \caption{Exploded view, and the frame on the car with the new battery tray.}
+  \caption{Exploded view, and the frame on the car.}
 \end{figure}
 
 \textbf{Rail gap.} The rail has 0.15\,mm of clearance on each side, down from 0.35\,mm, which was too loose. Three short gauges (0.10, 0.15 and 0.20\,mm) check the fit on a given printer.
@@ -164,9 +164,16 @@ Telemetry is off, because the two receivers sit a few centimetres apart and one 
   \label{fig:logs}
 \end{figure}
 
-\section{Battery tray}
+\section{Next: battery tray}
 
-With the battery on top of the drone, the centre of gravity is about 97\,mm above the ground, and the front wheels lift under acceleration. The tray holds the battery flat between the wheels. By calculation this lowers the centre of gravity by about 18\,mm and raises the tipping limit by about 25\,\%.
+With the battery on top of the drone, the centre of gravity is about 97\,mm above the ground, and the front wheels lift under acceleration. The next frame holds the battery flat in a tray between the wheels. By calculation this lowers the centre of gravity by about 18\,mm and raises the tipping limit by about 25\,\%.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.47\linewidth]{side-battery-on-top.png}\hfill
+  \includegraphics[width=0.47\linewidth]{side-battery-tray.png}
+  \caption{Flown on 21 December, and the next frame.}
+\end{figure}
 
 The frame goes up by 16\,mm to make room, so the three brackets are new and everything above them stays the same. The tray sits 3.6\,mm above the motor heatsink, at an estimated 73 to 79\,$^\circ$C. That is too hot for PLA, so the material is ABS. One side is almost open so the battery slides out with the deck on.
 

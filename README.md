@@ -17,9 +17,9 @@ I first flew it with the car on 21 December 2026, in the wind: four flights, up 
 
 ## How it works
 
-<p align="center"><img src="cad/renders/car-and-drone.png" width="62%" alt="CAD model, custom parts in orange"> <img src="cad/renders/exploded.png" width="35%" alt="Exploded view"></p>
+<p align="center"><img src="cad/renders/car-and-drone.png" width="62%" alt="CAD model with the battery on top of the drone"> <img src="cad/renders/exploded.png" width="35%" alt="Exploded view"></p>
 
-*Custom parts in orange, with the new battery tray in the middle*
+*Custom parts in orange*
 
 - **Frame.** 3D-printed and modelled in Fusion 360 around the car's own mounting points, with no drilling. A dovetail rail joins the drone to the car.
 - **Autopilot.** ArduPilot 4.7.2 on a SpeedyBee F405 V4, in a custom build with camera positioning.
@@ -71,7 +71,7 @@ Current in the battery wires disturbs the compass, and its reading about doubles
 | Flight controller refused ArduPilot | GPS data kept the bootloader busy | Silence the GPS first, then flash |
 | Motor burnt on the bench | ESC losing the DShot600 signal (most likely) | DShot300 |
 | Optical-flow sensor saw no motion | Coating on the lens (most likely) | MicoVIO camera sensor, going back for repair |
-| Front wheels lift under acceleration | Battery on top of the drone | Battery tray between the wheels, designed |
+| Front wheels lift under acceleration | Battery on top of the drone | [Battery tray](#next-battery-tray) between the wheels |
 
 <p align="center">
 <img src="photos/22_drone_on_usb_for_ardupilot.jpg" height="215" alt="The drone on USB for ArduPilot">
@@ -79,11 +79,17 @@ Current in the battery wires disturbs the compass, and its reading about doubles
 <img src="photos/27_gps_compass_next_to_fc.jpg" height="215" alt="GPS and compass next to the flight controller">
 </p>
 
+## Next: battery tray
+
+| Flown on 21 December | Next frame |
+|---|---|
+| <img src="cad/renders/side-battery-on-top.png" alt="Side view, battery on top of the drone"> | <img src="cad/renders/side-battery-tray.png" alt="Side view, battery between the wheels"> |
+
+The next frame moves the battery from the top of the drone to a tray between the wheels. By calculation this lowers the centre of gravity by about 18 mm and raises the tipping limit by about 25 %, even with the drone sitting 16 mm higher.
+
 ## Next: autonomous flight
 
 The goal is one vehicle that drives, takes off, flies a route, lands and drives on by itself.
-
-The battery tray comes first. By calculation it lowers the centre of gravity by about 18 mm and raises the tipping limit by about 25 %. Then:
 
 | Step | What it needs |
 |---|---|
