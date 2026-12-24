@@ -39,7 +39,7 @@ I first flew it with the car on 21 December 2026, in the wind: four flights, up 
 
 ## Build one
 
-The print files are on [MakerWorld](https://makerworld.com/en/models/3904654-zenith-z1-flying-rc-car-5-inch-fpv-drone-frame): five plates in PLA, about 10 hours and 255 g, set up with supports and print settings. The page also has the full parts list with exact sizes, the screws and the assembly steps.
+The print files are on [MakerWorld](https://makerworld.com/en/models/3904654-zenith-z1-flying-rc-car-5-inch-fpv-drone-frame): five plates in PLA, about 8.5 hours and 256 g, set up with supports and print settings. The page also has the full parts list with exact sizes, the screws and the assembly steps.
 
 You need a SpeedyBee Mario 5 and a WLtoys 144016. The MicoVIO camera sensor is optional, and ZENITH drives and flies without it.
 
@@ -83,7 +83,7 @@ Current in the battery wires disturbs the compass, and its reading about doubles
 
 <p align="center"><img src="cad/renders/side-battery-on-top.png" width="49%" alt="Side view, battery on top of the drone"> <img src="cad/renders/side-battery-tray.png" width="49%" alt="Side view, battery between the wheels"></p>
 
-*Flown on 21 December (left) and the next frame (right)* — the next frame will be released in makerworld in ~10days.
+*Flown on 21 December (left) and the next frame (right). The next frame will be released on MakerWorld in early January.*
 
 The next frame moves the battery from the top of the drone to a tray between the wheels. By calculation this lowers the centre of gravity by about 18 mm and raises the tipping limit by about 25 %, even with the drone sitting 16 mm higher.
 
