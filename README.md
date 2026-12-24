@@ -81,9 +81,9 @@ Current in the battery wires disturbs the compass, and its reading about doubles
 
 ## Next: battery tray
 
-| Flown on 21 December | Next frame |
-|---|---|
-| <img src="cad/renders/side-battery-on-top.png" alt="Side view, battery on top of the drone"> | <img src="cad/renders/side-battery-tray.png" alt="Side view, battery between the wheels"> |
+<p align="center"><img src="cad/renders/side-battery-on-top.png" width="49%" alt="Side view, battery on top of the drone"> <img src="cad/renders/side-battery-tray.png" width="49%" alt="Side view, battery between the wheels"></p>
+
+*Flown on 21 December (left) and the next frame (right)*
 
 The next frame moves the battery from the top of the drone to a tray between the wheels. By calculation this lowers the centre of gravity by about 18 mm and raises the tipping limit by about 25 %, even with the drone sitting 16 mm higher.
 
