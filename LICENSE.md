@@ -2,9 +2,15 @@
 
 Copyright (c) 2026 Zhihao Wu
 
-**Design files, documents and photos** (`cad/`, `stl/`, `docs/`, `photos/`, `old-versions/`) are under the
-[Creative Commons Attribution-NonCommercial 4.0 International License](https://creativecommons.org/licenses/by-nc/4.0/).
-The CAD also contains models by other people, which keep their own licenses: the
+**Frame design.** All rights reserved. The print files are published on
+[MakerWorld](https://makerworld.com/en/@hao0x1) under its Standard Digital File License: print them for
+yourself, but don't sell, share or remix the files.
+
+**Documents, photos and renders** (`docs/`, `photos/`, `cad/renders/`, `old-versions/`) are under the
+[Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License](https://creativecommons.org/licenses/by-nc-nd/4.0/).
+Share them with credit to Zhihao Wu and a link to this repository.
+
+The renders also show models by other people, which keep their own licenses: the
 SpeedyBee Mario 5 scan by PrintedForFun (CC BY-NC), the WLtoys gearbox housing 1254 by ETechLabs (CC BY)
 and the 2711 front tower by Alexandre M. (CC BY-NC). The A959 car in the pictures in
 `old-versions/` is a model by Filip Johansson on [GrabCAD](https://grabcad.com/library/wltoys-a959-vortex-1), and the

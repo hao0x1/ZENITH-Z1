@@ -37,6 +37,12 @@ I first flew it with the car on 21 December 2026, in the wind: four flights, up 
 
 <p align="center"><img src="photos/29_graph_longest_flight.png" width="70%" alt="Motor output and battery current during the longest flight with the car"></p>
 
+## Build one
+
+The print files are on [my MakerWorld page](https://makerworld.com/en/@hao0x1): five plates in PLA, about 10 hours and 255 g, set up with supports and print settings. The page also has the full parts list with exact sizes, the screws and the assembly steps.
+
+You need a SpeedyBee Mario 5 and a WLtoys 144016. The MicoVIO camera sensor is optional, and ZENITH drives and flies without it.
+
 ## Flight software
 
 FPV drones usually run Betaflight, which is built around manual flying and doesn't support a camera that tracks position. ZENITH runs ArduPilot, which does, and which can hold a position, follow a route and land by itself.
@@ -91,13 +97,13 @@ The battery tray comes first. By calculation it lowers the centre of gravity by 
 
 - [`docs/`](docs) – [build log](docs/build-log.md) and [design notes (PDF)](docs/ZENITH-Z1.pdf)
 - [`firmware/`](firmware) – the ArduPilot build, flight settings and two Python tools
-- [`cad/`](cad) – Fusion 360 file and STEP
-- [`stl/`](stl) – parts ready to print
+- [`cad/renders/`](cad/renders) – pictures of the CAD model
 - [`photos/`](photos)
-- [`old-versions/`](old-versions) – V2 to V6, the A959 kit, and the first 144016 frame
+- [`old-versions/`](old-versions) – pictures of V2 to V6 and the A959 kit
+- [MakerWorld](https://makerworld.com/en/@hao0x1) – print files, parts list and assembly
 
 ## Credits
 
-The Mario 5 scan in the CAD is by PrintedForFun (CC BY-NC). Parts of the car model come from ETechLabs (gearbox, CC BY) and Alexandre M. (front shock tower, CC BY-NC). The A959 car in the old pictures is a model by Filip Johansson ([GrabCAD](https://grabcad.com/library/wltoys-a959-vortex-1)), and the small axles in version 2 are from an SCX24 model by bmc3d ([Cults](https://cults3d.com/en/3d-model/gadget/scx24-mockup)). The firmware is [ArduPilot](https://ardupilot.org) (GPL-3.0). My files are CC BY-NC and the code is MIT, see [LICENSE](LICENSE.md).
+The Mario 5 scan in the CAD is by PrintedForFun (CC BY-NC). Parts of the car model come from ETechLabs (gearbox, CC BY) and Alexandre M. (front shock tower, CC BY-NC). The A959 car in the old pictures is a model by Filip Johansson ([GrabCAD](https://grabcad.com/library/wltoys-a959-vortex-1)), and the small axles in version 2 are from an SCX24 model by bmc3d ([Cults](https://cults3d.com/en/3d-model/gadget/scx24-mockup)). The firmware is [ArduPilot](https://ardupilot.org) (GPL-3.0). My photos and documents are CC BY-NC-ND, the code is MIT, and the frame design is all rights reserved, see [LICENSE](LICENSE.md).
 
 Zhihao Wu, 2026

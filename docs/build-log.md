@@ -166,8 +166,6 @@ The battery moves from the top of the drone to a tray under the deck. By calcula
 - **Material.** ABS, because the tray sits 3.6 mm above the motor heatsink and PETG-CF would soften there.
 - **Battery access.** One side is almost open, so the battery slides out with the deck on.
 
-Files are in [`stl/battery-tray`](../stl/battery-tray).
-
 ## Next
 
 Print and test the tray, then start on [autonomous flight](../README.md#next-autonomous-flight): hold position first, then take-off and landing, then a route.

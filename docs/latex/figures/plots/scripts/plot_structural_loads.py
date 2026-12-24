@@ -1,13 +1,13 @@
 """Strength check of the car frame.
 
-Takes the cross-sections straight from the STL files (Green's theorem), then
-solves a 2D side-view frame and a 3D roll check for each load case.
+Takes the area and bending stiffness of each cross-section, cut from the Fusion
+model, then solves a 2D side-view frame and a 3D roll check for each load case.
 
 Allowed stress for PETG-CF: 20 MPa along the layers, 8 MPa across them, and
 half of that for repeated 5 g landings. The target is a safety factor of 2.
 """
 from pathlib import Path
-import struct
+import json
 import math
 import numpy as np
 import matplotlib.pyplot as plt
@@ -18,8 +18,7 @@ from _style import (
 )
 
 DATA = Path(__file__).resolve().parents[1] / "data"
-# Same parts as stl/car, but in the position they have on the car
-STL_DIR = DATA / "car-kit-stl"
+SECTIONS = DATA / "car-kit" / "sections.json"
 OUT_DIR = Path(__file__).resolve().parent.parent
 
 E_PAR = 4500.0
@@ -27,77 +26,6 @@ E_PERP = 2800.0
 G_MOD = 1600.0
 SIG_PAR = 20.0
 SIG_PERP = 8.0
-
-
-def read_stl(path: Path):
-    with open(path, "rb") as f:
-        f.read(80)
-        n = struct.unpack("<I", f.read(4))[0]
-        tris = []
-        for _ in range(n):
-            d = struct.unpack("<12fH", f.read(50))
-            tris.append((d[3:6], d[6:9], d[9:12]))
-    return tris
-
-
-def sub3(a, b): return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
-def dot3(a, b): return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-def cross3(a, b): return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
-
-
-def slice_plane(tris, origin, normal, u_ax, v_ax):
-    segs = []
-    eps = 1e-7
-    for v0, v1, v2 in tris:
-        d0 = dot3(sub3(v0, origin), normal)
-        d1 = dot3(sub3(v1, origin), normal)
-        d2 = dot3(sub3(v2, origin), normal)
-        if abs(d0) < eps: d0 = eps
-        if abs(d1) < eps: d1 = eps
-        if abs(d2) < eps: d2 = eps
-        pos = [(v, d) for v, d in ((v0, d0), (v1, d1), (v2, d2)) if d > 0]
-        neg = [(v, d) for v, d in ((v0, d0), (v1, d1), (v2, d2)) if d < 0]
-        if not pos or not neg:
-            continue
-        pts = []
-        for va, da in pos:
-            for vb, db in neg:
-                t = da / (da - db)
-                pts.append((va[0] + t * (vb[0] - va[0]),
-                            va[1] + t * (vb[1] - va[1]),
-                            va[2] + t * (vb[2] - va[2])))
-        if len(pts) != 2:
-            continue
-        pA, pB = pts
-        ntri = cross3(sub3(v1, v0), sub3(v2, v0))
-        tang = cross3(normal, ntri)
-        if dot3(sub3(pB, pA), tang) < 0:
-            pA, pB = pB, pA
-        rA, rB = sub3(pA, origin), sub3(pB, origin)
-        segs.append(((dot3(rA, u_ax), dot3(rA, v_ax)),
-                     (dot3(rB, u_ax), dot3(rB, v_ax))))
-    return segs
-
-
-def sec_props(segs):
-    A = Su = Sv = Iuu0 = Ivv0 = 0.0
-    umin = vmin = 1e9
-    umax = vmax = -1e9
-    for (u0, v0), (u1, v1) in segs:
-        umin = min(umin, u0, u1); umax = max(umax, u0, u1)
-        vmin = min(vmin, v0, v1); vmax = max(vmax, v0, v1)
-        c = u0 * v1 - u1 * v0
-        A += c; Su += (u0 + u1) * c; Sv += (v0 + v1) * c
-        Ivv0 += (u0 * u0 + u0 * u1 + u1 * u1) * c
-        Iuu0 += (v0 * v0 + v0 * v1 + v1 * v1) * c
-    A *= 0.5
-    if A < 0:
-        A, Su, Sv, Iuu0, Ivv0 = -A, -Su, -Sv, -Iuu0, -Ivv0
-    uc = Su / (6.0 * A); vc = Sv / (6.0 * A)
-    Iuu = Iuu0 / 12.0 - A * vc * vc
-    Ivv = Ivv0 / 12.0 - A * uc * uc
-    dv = max(vmax - vc, vc - vmin); du = max(umax - uc, uc - umin)
-    return {"A": A, "Iuu": Iuu, "Ivv": Ivv, "Zuu": Iuu / dv, "Zvv": Ivv / du}
 
 
 def frame2d_K(x0, y0, x1, y1, E, A, I):
@@ -129,26 +57,12 @@ def frame2d_K(x0, y0, x1, y1, E, A, I):
 
 
 def solve_car_kit():
-    meshes = {
-        "deck": read_stl(STL_DIR / "Z1-101_Deck.stl"),
-        "fb":   read_stl(STL_DIR / "Z1-102_Front_Bridge.stl"),
-        "nm":   read_stl(STL_DIR / "Z1-103_Nose_Mount.stl"),
-        "ra":   read_stl(STL_DIR / "Z1-104_Rear_Arch.stl"),
-    }
-
-    # Cross-sections cut from the STL files
-    deck_sec = {
-        y: sec_props(slice_plane(meshes["deck"], (0, y, 0), (0, 1, 0), (1, 0, 0), (0, 0, 1)))
-        for y in (-76.0, -61.5, -30.0, 20.0, 38.0, 60.0)
-    }
-    fb_leg = sec_props([s for s in slice_plane(meshes["fb"], (0, 0, 49.0), (0, 0, 1), (1, 0, 0), (0, 1, 0)) if s[0][0] > 0 and s[1][0] > 0])
-    fb_ft  = sec_props(slice_plane(meshes["fb"], (17.5, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)))
-    nm_45  = sec_props(slice_plane(meshes["nm"], (0, 0, 45.0), (0, 0, 1), (1, 0, 0), (0, 1, 0)))
-    nm_54  = sec_props(slice_plane(meshes["nm"], (0, 0, 54.0), (0, 0, 1), (1, 0, 0), (0, 1, 0)))
-    nm_fl  = sec_props(slice_plane(meshes["nm"], (0, -90.0, 0), (0, 1, 0), (1, 0, 0), (0, 0, 1)))
-    ra_sp  = sec_props(slice_plane(meshes["ra"], (0, 0, 54.0), (0, 0, 1), (1, 0, 0), (0, 1, 0)))
-    ra_fl  = sec_props(slice_plane(meshes["ra"], (0, 92.0, 0), (0, 1, 0), (1, 0, 0), (0, 0, 1)))
-    ra_up  = sec_props(slice_plane(meshes["ra"], (0, 0, 39.1), (0, 0, 1), (1, 0, 0), (0, 1, 0)))
+    # Cross-sections in mm: A, Iuu/Ivv and Zuu/Zvv. Deck cuts are named by their position.
+    sec = json.loads(SECTIONS.read_text())
+    deck_sec = {float(k.split("@")[1]): v for k, v in sec.items() if k.startswith("deck@")}
+    fb_leg, fb_ft = sec["fb_leg"], sec["fb_ft"]
+    nm_45, nm_54, nm_fl = sec["nm_45"], sec["nm_54"], sec["nm_fl"]
+    ra_sp, ra_fl, ra_up = sec["ra_sp"], sec["ra_fl"], sec["ra_up"]
 
     nodes = [
         (-94.0, 54.4), (-102.0, 65.8), (-105.2, 74.8), (-103.0, 84.0), (-83.0, 89.5),
