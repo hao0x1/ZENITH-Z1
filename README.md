@@ -6,7 +6,7 @@ A 5-inch drone and a 1/14 RC car that drive and fly as one. It runs ArduPilot, a
 
 I built it from a SpeedyBee Mario 5 drone and a WLtoys 144016 car. The drone slides into a 3D-printed frame on the car. Together they drive, take off and land, and one radio controls both.
 
-I first flew it with the car on 21 December 2026, in the wind: four flights, up to about 2 m high, the longest 27 seconds. The motors peaked at 78 %, which leaves power to climb higher. Without the car, the drone has hovered for about 4 minutes and reached 14 m/s.
+I first flew it with the car on 21 December 2026, in the wind: four flights, up to about 2 m high, the longest 27 seconds. The motors peaked at 78% output, so there was always thrust left to keep it level. Without the car, the drone has hovered for about 4 minutes and reached 14 m/s.
 
 <p align="center">
 <img src="photos/19_in_the_air.jpg" width="49%" alt="In the air with the car">
@@ -37,6 +37,8 @@ I first flew it with the car on 21 December 2026, in the wind: four flights, up 
 
 <p align="center"><img src="photos/29_graph_longest_flight.png" width="70%" alt="Motor output and battery current during the longest flight with the car"></p>
 
+*Longest flight with the car. The 51 A peak came in the flight after it.*
+
 ## Build one
 
 The print files are on [MakerWorld](https://makerworld.com/en/models/3904654-zenith-z1-flying-rc-car-5-inch-fpv-drone-frame): five plates in PLA, 8 to 10 hours depending on the printer, 256 g, set up with supports and print settings. The page also has the full parts list with exact sizes, the screws and the assembly steps.
@@ -55,13 +57,17 @@ ArduPilot combines the gyro, accelerometer, GPS and barometer into one estimate 
 
 The drone flew into the ground twice in height hold. Wind and fast flight pushed the barometer reading up to 5.9 m above the height calculated from GPS, so the autopilot thought it was level while the drone came down. I flew the car flights on manual throttle.
 
-<p align="center"><img src="photos/31_graph_height.png" width="62%" alt="Height from the barometer, the flight controller and GPS until the drone hits the ground"></p>
+<p align="center"><img src="photos/31_graph_height.png" width="70%" alt="Height from the barometer, the flight controller and GPS until the drone hits the ground"></p>
+
+*One of the two flights. When the drone hit the ground, the flight controller still read 2 m.*
 
 ### Heading
 
-Current in the battery wires disturbs the compass, and its reading about doubles in a hover. The compass is off for now, and the heading comes from GPS movement.
+Current in the battery wires disturbs the compass, and its reading about doubles when the drone hovers by itself. The compass is off for now, and the heading comes from GPS movement.
 
 <p align="center"><img src="photos/30_graph_compass.png" width="70%" alt="Compass reading against battery current, rising in a straight line"></p>
+
+*Compass reading against battery current, 3,453 readings from one flight*
 
 ## Problems and fixes
 
@@ -76,9 +82,9 @@ Current in the battery wires disturbs the compass, and its reading about doubles
 | Front wheels lift under acceleration | Battery on top of the drone | [Battery tray](#next-battery-tray) between the wheels |
 
 <p align="center">
-<img src="photos/22_drone_on_usb_for_ardupilot.jpg" height="215" alt="The drone on USB for ArduPilot">
-<img src="photos/23_burnt_front_right_motor.jpg" height="215" alt="The burnt motor">
-<img src="photos/27_gps_compass_next_to_fc.jpg" height="215" alt="GPS and compass next to the flight controller">
+<img src="photos/22_drone_on_usb_for_ardupilot.jpg" width="33%" alt="The drone on USB for ArduPilot">
+<img src="photos/23_burnt_front_right_motor.jpg" width="18.6%" alt="The burnt motor">
+<img src="photos/27_gps_compass_next_to_fc.jpg" width="45%" alt="GPS and compass next to the flight controller">
 </p>
 
 ## Next: battery tray
@@ -87,7 +93,7 @@ Current in the battery wires disturbs the compass, and its reading about doubles
 
 *Flown on 21 December (left) and the next frame (right). The next frame will be released on MakerWorld in early January.*
 
-The next frame moves the battery from the top of the drone to a tray between the wheels. By calculation this lowers the centre of gravity by about 18 mm and raises the tipping limit by about 25 %, even with the drone sitting 16 mm higher.
+The next frame moves the battery from the top of the drone to a tray between the wheels. By calculation this lowers the centre of gravity by about 18 mm and raises the tipping limit by about 25%, even with the drone sitting 16 mm higher.
 
 ## Next: autonomous flight
 
@@ -95,7 +101,7 @@ The goal is one vehicle that drives, takes off, flies a route, lands and drives 
 
 | Step | What it needs |
 |---|---|
-| 1. Hold position, hands off | The repaired MicoVIO, and the compass on a mast away from the battery wires |
+| 1. Hold position, hands off | The repaired MicoVIO, and the GPS and compass on a mast away from the battery wires |
 | 2. Hold height in wind | Barometer correction, and the MicoVIO's distance sensor near the ground |
 | 3. Take off and land by itself | Steps 1 and 2, then one switch on the radio |
 | 4. Fly a route | ArduPilot waypoints, first the drone alone, then with the car |
@@ -106,7 +112,7 @@ The goal is one vehicle that drives, takes off, flies a route, lands and drives 
 - [`docs/`](docs) – [build log](docs/build-log.md) and [design notes (PDF)](docs/ZENITH-Z1.pdf)
 - [`firmware/`](firmware) – the ArduPilot build and the flight settings
 - [`cad/renders/`](cad/renders) – pictures of the CAD model
-- [`photos/`](photos)
+- [`photos/`](photos) – photos, clips and flight graphs
 - [`old-versions/`](old-versions) – pictures of V2 to V6 and the A959 kit
 - [MakerWorld](https://makerworld.com/en/models/3904654-zenith-z1-flying-rc-car-5-inch-fpv-drone-frame) – print files, parts list and assembly
 
