@@ -57,7 +57,7 @@ The MicoVIO got a firmware update and a gyro calibration. Moved by hand, it trac
 
 The A959 deck didn't fit the 144016, which has different shock towers. The first 144016 frame, on the rear wing stays, was dropped in CAD as too weak for a hard landing. The final frame mounts to the shock towers and is based on 3D files of the gearbox and front tower.
 
-<p align="center"><img src="../photos/01_stock_144016.jpg" width="32%" alt="The 144016 without its body"> <img src="../photos/02_front_tower_test_fit.jpg" width="43%" alt="Front bracket on the shock tower"></p>
+<p align="center"><img src="../photos/01_stock_144016.jpg" width="28%" alt="The 144016 without its body"> <img src="../photos/02_front_tower_test_fit.jpg" width="66.4%" alt="Front bracket on the shock tower"></p>
 
 A test fit on the real car showed what to change before the final print:
 
@@ -67,11 +67,11 @@ A test fit on the real car showed what to change before the final print:
 | Deck holes didn't line up | Print errors of three separate brackets add up | Holes turned into slots, 3 mm of travel each way |
 | Drone dragged on the deck | The TPU guards under its camera and antenna touched it | Drone rail 4 mm taller |
 
-<p align="center"><img src="../photos/10_bracket_height_check.jpg" width="62%" alt="The brackets on the car next to a steel ruler"> <img src="../photos/11_deck_rail_scrape.jpg" width="33%" alt="The printed deck held over the car"></p>
+<p align="center"><img src="../photos/10_bracket_height_check.jpg" width="63.5%" alt="The brackets on the car next to a steel ruler"> <img src="../photos/11_deck_rail_scrape.jpg" width="31.8%" alt="The printed deck held over the car"></p>
 
 On the drone, the MicoVIO went to UART6 and the GPS to UART3. On the car, the stock board with the receiver and ESC came out, and a Hobbywing QuicRun WP-1625 went in as the new ESC.
 
-<p align="center"><img src="../photos/04_drone_wiring.jpg" width="49%" alt="The drone opened up for soldering"> <img src="../photos/05_fc_solder_joints.jpg" width="49%" alt="Solder joints on the flight controller"></p>
+<p align="center"><img src="../photos/04_drone_wiring.jpg" width="60%" alt="The drone opened up for soldering"></p>
 
 ## 18 December: car electronics and ArduPilot
 
@@ -79,7 +79,7 @@ On the drone, the MicoVIO went to UART6 and the GPS to UART3. On the car, the st
 
 With a RadioMaster ER3C-i receiver, a JX PDI-1181MG servo and aluminium oil shocks fitted, the car made its first drive.
 
-<p align="center"><img src="../photos/20_car_receiver.jpg" width="49%" alt="The car receiver"> <img src="../photos/21_steering_servo_and_brackets.jpg" width="49%" alt="The steering servo and the front brackets"></p>
+<p align="center"><img src="../photos/20_car_receiver.jpg" width="50.9%" alt="The car receiver"> <img src="../photos/21_steering_servo_and_brackets.jpg" width="47.1%" alt="The steering servo and the front brackets"></p>
 
 ### From Betaflight to ArduPilot
 
@@ -123,7 +123,7 @@ The first long hover lasted about 4 minutes.
 
 | Problem | Cause | Fix |
 |---|---|---|
-| Bobbing in a hover | Hover throttle of about 10 % (25 % motor output), default height gains about 4 times too high | Lower gains |
+| Bobbing in a hover | Hover throttle of about 10% (25% motor output), default height gains about 4 times too high | Lower gains |
 | Vibration in the gyro | Motor noise at about 190 Hz | Notch filter |
 | Slow bobbing below 1 m | Prop wash on the open barometer | Foam cover (partial fix) |
 | AutoTune failed, 16.7 Hz roll shake | Roll D too high | Lower roll D |
@@ -143,7 +143,7 @@ In gusts of about 5 m/s the drone flew into the ground twice in height hold. The
 
 <p align="center"><img src="../photos/liftoff.webp" width="80%" alt="Lifting off with the car"></p>
 
-| | |
+| 21 December | |
 |---|---|
 | Car with the frame | 0.955 kg |
 | Drone with a 2600 mAh pack and the belly dock | 0.990 kg |
@@ -152,8 +152,8 @@ In gusts of about 5 m/s the drone flew into the ground twice in height hold. The
 | Height | up to about 2 m |
 | Hover current | about 23 A |
 | Peak current | 51 A |
-| Motor output in the hover | 47 % on average |
-| Highest motor output | 78 % (1777 µs) |
+| Motor output in the hover | 47% on average |
+| Highest motor output | 78% (1777 µs) |
 | Hover throttle | 0.285, against 0.22 predicted |
 
 <p align="center"><img src="../photos/12_car_on_scale_0955g.jpg" width="32%" alt="Car with the frame, 0.955 kg"> <img src="../photos/13_drone_on_scale_0990g.jpg" width="32%" alt="Drone with the belly dock, 0.990 kg"> <img src="../photos/14_both_on_scale_1945g.jpg" width="32%" alt="Both, 1.945 kg"></p>
@@ -170,7 +170,7 @@ Hard acceleration lifts the front wheels: about 15 times in the log, up to 61°,
 
 ## 22 December: battery tray
 
-The next frame moves the battery from the top of the drone to a tray under the deck. By calculation this lowers the centre of gravity by about 18 mm and raises the tipping limit by about 25 %. The frame goes up 16 mm, and only the three brackets change.
+The next frame moves the battery from the top of the drone to a tray under the deck. By calculation this lowers the centre of gravity by about 18 mm and raises the tipping limit by about 25%. The frame goes up 16 mm, and only the three brackets change.
 
 <p align="center"><img src="../cad/renders/battery-tray.png" width="70%" alt="CAD of the next frame with the battery in the tray"></p>
 
