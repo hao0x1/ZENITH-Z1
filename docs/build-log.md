@@ -127,7 +127,7 @@ The first long hover lasted about 4 minutes.
 | Vibration in the gyro | Motor noise at about 190 Hz | Notch filter |
 | Slow bobbing below 1 m | Prop wash on the open barometer | Foam cover (partial fix) |
 | AutoTune failed, 16.7 Hz roll shake | Roll D too high | Lower roll D |
-| Slow turn in a hover | Compass a few centimetres from the battery wires, shifted by more than 50 mG per amp | Compass off, heading from GPS |
+| Slow turn in a hover | Compass a few centimetres from the battery wires, shifted by up to 85 mG per amp | Compass off, heading from GPS |
 
 <p align="center"><img src="../photos/27_gps_compass_next_to_fc.jpg" width="60%" alt="GPS and compass next to the flight controller"></p>
 
