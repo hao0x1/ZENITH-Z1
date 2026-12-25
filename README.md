@@ -30,7 +30,7 @@ I first flew it with the car on 21 December 2026, in the wind: four flights, up 
 | 21 December | |
 |---|---|
 | Car with the frame | 0.955 kg |
-| Drone with a 2600 mAh pack | 0.990 kg |
+| Drone with a 2600 mAh pack and the belly dock | 0.990 kg |
 | Together in the flights (5000 mAh pack, no belly dock) | about 1.91 kg |
 | Hover current with the car | 23 A |
 | Peak current | 51 A |
@@ -39,7 +39,7 @@ I first flew it with the car on 21 December 2026, in the wind: four flights, up 
 
 ## Build one
 
-The print files are on [MakerWorld](https://makerworld.com/en/models/3904654-zenith-z1-flying-rc-car-5-inch-fpv-drone-frame): five plates in PLA, about 8.5 hours and 256 g, set up with supports and print settings. The page also has the full parts list with exact sizes, the screws and the assembly steps.
+The print files are on [MakerWorld](https://makerworld.com/en/models/3904654-zenith-z1-flying-rc-car-5-inch-fpv-drone-frame): five plates in PLA, 8 to 10 hours depending on the printer, 256 g, set up with supports and print settings. The page also has the full parts list with exact sizes, the screws and the assembly steps.
 
 You need a SpeedyBee Mario 5 and a WLtoys 144016. The MicoVIO camera sensor is optional, and ZENITH drives and flies without it.
 
@@ -68,8 +68,8 @@ Current in the battery wires disturbs the compass, and its reading about doubles
 | Problem | Cause | Fix |
 |---|---|---|
 | Early design too complicated | 57 custom metal parts | 3D-printed frame with a slide joint |
-| Deck didn't sit flat on the car | Front bracket 2 mm too high, print errors in three brackets | Bracket lowered and shimmed, deck holes turned into slots |
-| Suspension sagged under the drone | Twice the weight on the stock springs | Aluminium shocks, stiffer springs and printed spacer rings |
+| Deck didn't sit flat on the car | Front bridge 2 mm too high, print errors in three brackets | Bridge lowered and shimmed, deck holes turned into slots |
+| Suspension sagged under the drone | Twice the weight, and the springs of the new aluminium shocks were too soft | Stiffer springs and printed spacer rings |
 | Flight controller refused ArduPilot | GPS data kept the bootloader busy | Silence the GPS first, then flash |
 | Motor burnt on the bench | ESC losing the DShot600 signal (most likely) | DShot300 |
 | Optical-flow sensor saw no motion | Coating on the lens (most likely) | MicoVIO camera sensor, going back for repair |

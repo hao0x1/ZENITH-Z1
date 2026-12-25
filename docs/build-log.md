@@ -34,8 +34,8 @@ The drone's MTF-02P optical-flow sensor gave valid distance data (126 to 357 mm)
 ZENITH replaces the 57 metal parts of V15 with a printed slide that joins the drone to the car.
 
 - **Sensor pod.** The 3 mm neck was too thin. The pod is now a separate module that fits on the drone or the car.
-- **Landing gear.** A flat belly pad replaced skids and angled legs, both rejected as unstable.
-- **Print fit.** 0.35 mm of clearance on each side of the slide, for a 0.4 mm nozzle.
+- **Landing gear.** A flat belly pad replaced skids, which tipped too easily, and angled legs, which could snap in a hard landing.
+- **Print fit.** 0.35 mm of clearance on each side of the slide at first. That was loose in the first print, so it is now 0.15 mm.
 
 <p align="center"><img src="../old-versions/a959/legs.png" width="49%" alt="CAD of the angled legs"> <img src="../old-versions/a959/landing-pad.png" width="49%" alt="CAD of the belly pad"></p>
 
@@ -65,11 +65,11 @@ A test fit on the real car showed what to change before the final print:
 |---|---|---|
 | Front bridge about 2 mm above the other brackets | The CAD model of the car was slightly off | Lowered by 2.5 mm, final height set with 0.5 mm shims |
 | Deck holes didn't line up | Print errors of three separate brackets add up | Holes turned into slots, 3 mm of travel each way |
-| Drone dragged on the deck | The TPU guards on its arms touched it | Drone rail 4 mm taller |
+| Drone dragged on the deck | The TPU guards under its camera and antenna touched it | Drone rail 4 mm taller |
 
 <p align="center"><img src="../photos/10_bracket_height_check.jpg" width="62%" alt="The brackets on the car next to a steel ruler"> <img src="../photos/11_deck_rail_scrape.jpg" width="33%" alt="The printed deck held over the car"></p>
 
-On the drone, the MicoVIO went to UART6 and the GPS to UART3. On the car, a Hobbywing QuicRun WP-1625 replaced the stock receiver and ESC board.
+On the drone, the MicoVIO went to UART6 and the GPS to UART3. On the car, the stock board with the receiver and ESC came out, and a Hobbywing QuicRun WP-1625 went in as the new ESC.
 
 <p align="center"><img src="../photos/04_drone_wiring.jpg" width="49%" alt="The drone opened up for soldering"> <img src="../photos/05_fc_solder_joints.jpg" width="49%" alt="Solder joints on the flight controller"></p>
 
@@ -77,7 +77,7 @@ On the drone, the MicoVIO went to UART6 and the GPS to UART3. On the car, a Hobb
 
 ### Car
 
-With a JX PDI-1181MG servo and aluminium oil shocks fitted, the car made its first drive.
+With a RadioMaster ER3C-i receiver, a JX PDI-1181MG servo and aluminium oil shocks fitted, the car made its first drive.
 
 <p align="center"><img src="../photos/20_car_receiver.jpg" width="49%" alt="The car receiver"> <img src="../photos/21_steering_servo_and_brackets.jpg" width="49%" alt="The steering servo and the front brackets"></p>
 
@@ -107,7 +107,7 @@ The front-right motor burnt when the flight battery was connected. The drone was
 
 **ESC.** With a new motor in, all four motors turned slowly while disarmed. The ESC was losing the DShot600 signal and re-arming in a loop, which most likely burnt the motor. DShot300 fixed it.
 
-**Springs.** The drone doubles the load on the suspension, and the stock springs sagged. Stiffer springs of 1.2 mm wire went on the aluminium shocks. They are about 12 mm shorter than the shocks need, so printed rings of 6, 9 and 12 mm take up the difference.
+**Springs.** The drone doubles the load on the suspension, and the springs that came with the aluminium shocks sagged. Stiffer springs of 1.2 mm wire went on. They are about 12 mm shorter than the shocks need, so printed rings of 6, 9 and 12 mm take up the difference.
 
 **SD card.** Startup took 2 minutes with an 8 GB card, and the barometer and compass dropped out. Reformatting from 4 KB to 32 KB clusters brought it down to 14 s.
 
@@ -123,7 +123,7 @@ The first long hover lasted about 4 minutes.
 
 | Problem | Cause | Fix |
 |---|---|---|
-| Bobbing in a hover | Hover throttle of about 10 %, default height gains about 4 times too high | Lower gains |
+| Bobbing in a hover | Hover throttle of about 10 % (25 % motor output), default height gains about 4 times too high | Lower gains |
 | Vibration in the gyro | Motor noise at about 190 Hz | Notch filter |
 | Slow bobbing below 1 m | Prop wash on the open barometer | Foam cover (partial fix) |
 | AutoTune failed, 16.7 Hz roll shake | Roll D too high | Lower roll D |
@@ -145,19 +145,20 @@ In gusts of about 5 m/s the drone flew into the ground twice in height hold. The
 
 | | |
 |---|---|
-| Car | 0.955 kg |
-| Drone, 2600 mAh pack | 0.990 kg |
+| Car with the frame | 0.955 kg |
+| Drone with a 2600 mAh pack and the belly dock | 0.990 kg |
 | Flight weight, 5000 mAh pack, no belly dock | about 1.91 kg |
 | Flights | 4, from 3 to 27 s |
 | Height | up to about 2 m |
 | Hover current | about 23 A |
 | Peak current | 51 A |
+| Motor output in the hover | 47 % on average |
 | Highest motor output | 78 % (1777 µs) |
 | Hover throttle | 0.285, against 0.22 predicted |
 
-<p align="center"><img src="../photos/12_car_on_scale_0955g.jpg" width="32%" alt="Car, 0.955 kg"> <img src="../photos/13_drone_on_scale_0990g.jpg" width="32%" alt="Drone, 0.990 kg"> <img src="../photos/14_both_on_scale_1945g.jpg" width="32%" alt="Both, 1.945 kg"></p>
+<p align="center"><img src="../photos/12_car_on_scale_0955g.jpg" width="32%" alt="Car with the frame, 0.955 kg"> <img src="../photos/13_drone_on_scale_0990g.jpg" width="32%" alt="Drone with the belly dock, 0.990 kg"> <img src="../photos/14_both_on_scale_1945g.jpg" width="32%" alt="Both, 1.945 kg"></p>
 
-Roll, pitch and yaw gains went up for the extra weight, and tilt was limited to 20°. The higher hover throttle probably comes from prop wash hitting the car. Wind drift reached 2.3 m/s and yaw is slow at this weight. On the first landing the motors went off while it was still sliding sideways, and it tipped over.
+Roll, pitch and yaw gains went up for the extra weight, and tilt was limited to 20°. Wind drift reached 2.3 m/s and yaw is slow at this weight. On the first landing the motors went off while it was still sliding sideways, and it tipped over.
 
 ### Driving with the drone on top
 

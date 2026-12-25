@@ -19,5 +19,7 @@ small axles in `old-versions/first-designs/v02-narrow.jpg` are from an SCX24 mod
 
 **Firmware binary** (`firmware/*.apj`) is ArduPilot, GPL-3.0. See `firmware/README.md` for the source.
 
+The part graphics in the wiring drawings are from [Fritzing](https://fritzing.org), CC BY-SA 3.0, with parts by SparkFun.
+
 The RadioMaster Pocket photo in the design notes is RadioMaster's. SpeedyBee, WLtoys, DJI, RadioMaster, MicoAir,
 Hobbywing and ArduPilot are trademarks of their owners.
