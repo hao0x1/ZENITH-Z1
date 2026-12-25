@@ -12,11 +12,5 @@ Load it with QGroundControl or Mission Planner as custom firmware. ArduPilot is 
 
 - `params/drone.param` – the drone alone, as flown on 21 December
 - `params/car.param` – the changes for flying with the car, loaded on top
-- `params/bench.param` – the first setup on the bench
 
 Sensor and radio calibration are not included.
-
-## Tools
-
-- `tools/fc_tool.py` backs up the settings, loads a `.param` file and reads every value back.
-- `tools/micovio_check.py` shows the MicoVIO's status and position over USB.

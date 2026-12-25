@@ -41,7 +41,9 @@ ZENITH replaces the 57 metal parts of V15 with a printed slide that joins the dr
 
 ## 10 November: change of car
 
-The base changed to a WLtoys 144016, a larger 1/14 car. The drone rail carried over and the car side was redesigned.
+The base changed to a WLtoys 144016, a larger 1/14 car. The drone rail carried over and the car side was redesigned around measurements of the open chassis.
+
+<p align="center"><img src="../photos/18_stock_chassis_measuring.jpg" width="60%" alt="Measuring the stock chassis with a steel ruler"></p>
 
 <p align="center"><img src="../old-versions/a959/on-the-car.png" width="60%" alt="CAD of the slide design on the A959"></p>
 
@@ -57,7 +59,15 @@ The A959 deck didn't fit the 144016, which has different shock towers. The first
 
 <p align="center"><img src="../photos/01_stock_144016.jpg" width="32%" alt="The 144016 without its body"> <img src="../photos/02_front_tower_test_fit.jpg" width="43%" alt="Front bracket on the shock tower"></p>
 
-After a test fit, the front bridge, drone rail and slide were adjusted and reprinted.
+A test fit on the real car showed what to change before the final print:
+
+| Problem | Cause | Fix |
+|---|---|---|
+| Front bridge about 2 mm above the other brackets | The CAD model of the car was slightly off | Lowered by 2.5 mm, final height set with 0.5 mm shims |
+| Deck holes didn't line up | Print errors of three separate brackets add up | Holes turned into slots, 3 mm of travel each way |
+| Drone dragged on the deck | The TPU guards on its arms touched it | Drone rail 4 mm taller |
+
+<p align="center"><img src="../photos/10_bracket_height_check.jpg" width="62%" alt="The brackets on the car next to a steel ruler"> <img src="../photos/11_deck_rail_scrape.jpg" width="33%" alt="The printed deck held over the car"></p>
 
 On the drone, the MicoVIO went to UART6 and the GPS to UART3. On the car, a Hobbywing QuicRun WP-1625 replaced the stock receiver and ESC board.
 
@@ -97,7 +107,7 @@ The front-right motor burnt when the flight battery was connected. The drone was
 
 **ESC.** With a new motor in, all four motors turned slowly while disarmed. The ESC was losing the DShot600 signal and re-arming in a loop, which most likely burnt the motor. DShot300 fixed it.
 
-**Springs.** Stiffer springs carry the weight of the drone.
+**Springs.** The drone doubles the load on the suspension, and the stock springs sagged. Stiffer springs of 1.2 mm wire went on the aluminium shocks. They are about 12 mm shorter than the shocks need, so printed rings of 6, 9 and 12 mm take up the difference.
 
 **SD card.** Startup took 2 minutes with an 8 GB card, and the barometer and compass dropped out. Reformatting from 4 KB to 32 KB clusters brought it down to 14 s.
 

@@ -1,17 +1,1 @@
-# LaTeX build files
-*.aux
-*.log
-*.out
-*.toc
-*.synctex.gz
-*.fls
-*.fdb_latexmk
-# Python
-__pycache__/
-*.pyc
-.venv/
-# parameter backups pulled off the flight controller
-firmware/params/backups/
 .DS_Store
-# the built PDF is copied to docs/
-docs/latex/main.pdf

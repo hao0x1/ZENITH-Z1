@@ -68,6 +68,8 @@ Current in the battery wires disturbs the compass, and its reading about doubles
 | Problem | Cause | Fix |
 |---|---|---|
 | Early design too complicated | 57 custom metal parts | 3D-printed frame with a slide joint |
+| Deck didn't sit flat on the car | Front bracket 2 mm too high, print errors in three brackets | Bracket lowered and shimmed, deck holes turned into slots |
+| Suspension sagged under the drone | Twice the weight on the stock springs | Aluminium shocks, stiffer springs and printed spacer rings |
 | Flight controller refused ArduPilot | GPS data kept the bootloader busy | Silence the GPS first, then flash |
 | Motor burnt on the bench | ESC losing the DShot600 signal (most likely) | DShot300 |
 | Optical-flow sensor saw no motion | Coating on the lens (most likely) | MicoVIO camera sensor, going back for repair |
@@ -102,7 +104,7 @@ The goal is one vehicle that drives, takes off, flies a route, lands and drives 
 ## Files
 
 - [`docs/`](docs) – [build log](docs/build-log.md) and [design notes (PDF)](docs/ZENITH-Z1.pdf)
-- [`firmware/`](firmware) – the ArduPilot build, flight settings and two Python tools
+- [`firmware/`](firmware) – the ArduPilot build and the flight settings
 - [`cad/renders/`](cad/renders) – pictures of the CAD model
 - [`photos/`](photos)
 - [`old-versions/`](old-versions) – pictures of V2 to V6 and the A959 kit
@@ -110,6 +112,6 @@ The goal is one vehicle that drives, takes off, flies a route, lands and drives 
 
 ## Credits
 
-The Mario 5 scan in the CAD is by PrintedForFun (CC BY-NC). Parts of the car model come from ETechLabs (gearbox, CC BY) and Alexandre M. (front shock tower, CC BY-NC). The A959 car in the old pictures is a model by Filip Johansson ([GrabCAD](https://grabcad.com/library/wltoys-a959-vortex-1)), and the small axles in version 2 are from an SCX24 model by bmc3d ([Cults](https://cults3d.com/en/3d-model/gadget/scx24-mockup)). The firmware is [ArduPilot](https://ardupilot.org) (GPL-3.0). My photos and documents are CC BY-NC-ND, the code is MIT, and the frame design is all rights reserved, see [LICENSE](LICENSE.md).
+The Mario 5 scan in the CAD is by PrintedForFun (CC BY-NC). Parts of the car model come from ETechLabs (gearbox, CC BY) and Alexandre M. (front shock tower, CC BY-NC). The A959 car in the old pictures is a model by Filip Johansson ([GrabCAD](https://grabcad.com/library/wltoys-a959-vortex-1)), and the small axles in version 2 are from an SCX24 model by bmc3d ([Cults](https://cults3d.com/en/3d-model/gadget/scx24-mockup)). The firmware is [ArduPilot](https://ardupilot.org) (GPL-3.0). My photos and documents are CC BY-NC-ND and the frame design is all rights reserved, see [LICENSE](LICENSE.md).
 
 Zhihao Wu, 2026
